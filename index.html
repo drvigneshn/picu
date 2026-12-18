@@ -90,11 +90,14 @@
   /* drugs */
   .search{width:100%; height:48px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--bg); padding:0 14px; font-size:16px}
   .chips{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0}
+  @media (max-width:899px){ .chips{flex-wrap:nowrap; overflow-x:auto; margin:10px -14px; padding:0 14px; scrollbar-width:none} .chip{flex:none} }
   .chip{min-height:44px; min-width:44px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:var(--card2); font-size:13px}
   .chip.on{background:var(--blue); border-color:var(--blue); color:var(--on-blue)}
   .split{display:grid; grid-template-columns:1fr; gap:14px}
+  .split > *{min-width:0}
   @media (min-width:900px){ .split{grid-template-columns:minmax(260px,340px) 1fr} .list{max-height:calc(100vh - 260px); overflow:auto; position:sticky; top:150px} }
-  .list{display:flex; flex-direction:column; gap:4px}
+  .list{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:var(--r-md); overflow:hidden}
+  .list:empty{display:none}
   .back{display:none}
   @media (max-width:899px){
     body.detail-open #p-drugs .search, body.detail-open #cats, body.detail-open #listWrap{display:none}
@@ -102,14 +105,21 @@
     body.detail-open .back{display:inline-flex; align-items:center; margin-bottom:10px}
   }
   .forwt{font-size:14px; font-weight:600; color:var(--blue); margin:2px 0 4px}
-  .li{display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); text-align:left; width:100%}
-  .li.on{border-color:var(--blue); background:var(--blue-bg)}
+  .li{display:flex; align-items:baseline; gap:8px; min-height:48px; padding:12px 14px; border:none; border-bottom:1px solid var(--line); border-radius:0; background:var(--card); text-align:left; width:100%}
+  .li:last-child{border-bottom:none}
+  .li:hover{background:var(--card2)}
+  .li.on{background:var(--blue-bg)}
+  .li > span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .li .nm{font-weight:600}
-  .li .ak{font-size:12px; color:var(--dim)}
+  .li .ak{font-size:13px; color:var(--dim); margin-left:6px}
   .li .rv{margin-left:auto; font-size:11px; color:var(--dim); white-space:nowrap}
   .li .rv.done{color:var(--green)}
-  .count{font-size:12px; color:var(--dim); margin:4px 2px}
+  .count{font-size:13px; color:var(--dim); margin:0 2px 6px}
+  .count:empty{display:none}
+  .linkbtn{border:none; background:none; color:var(--blue); text-decoration:underline; padding:0; min-height:0; font-size:inherit}
 
+  .empty .lead{margin:0 0 10px; font-weight:600}
+  .quick{display:flex; flex-wrap:wrap; gap:8px}
   .card{border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); padding:14px; margin-bottom:12px}
   .dh{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
   .dh h2{margin:0; font-size:22px}
@@ -237,7 +247,7 @@
     <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
     <div class="split">
       <div id="listWrap"><div class="count" id="cnt"></div><div class="list" id="list"></div></div>
-      <div id="detail"><div class="card"><p style="margin:0;color:var(--dim)">Enter the weight, then pick a drug. Doses are worked out for this child, capped at the maximum, with the volume where the strength is known.</p></div></div>
+      <div id="detail"><div class="card empty"><p class="lead">Pick a drug. Common in PICU:</p><div class="quick" id="quick"></div></div></div>
     </div>
   </section>
 
@@ -530,11 +540,12 @@ function renderList(){
     if(!matches(d, q)) return; n++;
     var rv = reviewOn ? drugRV(d) : null;
     h += '<button class="li' + (sel === d.id ? ' on' : '') + '" data-id="' + d.id + '"><span><span class="nm">' + esc(d.n) + '</span>' +
-      (d.aka ? '<br><span class="ak">' + esc(d.aka) + '</span>' : '') + '</span>' +
+      (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</span>' +
       (rv ? '<span class="rv' + (rv.ok + rv.chg === rv.total ? ' done' : '') + '">' + (rv.ok + rv.chg) + '/' + rv.total + (rv.chg ? ' · ' + rv.chg + ' ✎' : '') + '</span>' : '') + '</button>';
   });
-  $('list').innerHTML = h || '<div class="count">No match. Try another name (e.g. "epinephrine").</div>';
-  $('cnt').textContent = n + ' of ' + DRUGS.length + ' drugs';
+  $('list').innerHTML = h;
+  $('cnt').innerHTML = n ? (q || cat ? n + ' of ' + DRUGS.length + ' drugs' : '') : 'No drug matches “' + esc(q) + '”' + (cat ? ' in ' + esc(CATS[cat]) : '') + '. Try another name, e.g. “epinephrine”' + (cat ? ', or <button class="linkbtn" id="clrCat">search all categories</button>' : '') + '.';
+  var cc = $('clrCat'); if(cc) cc.addEventListener('click', function(){ cat = null; renderCats(); renderList(); });
 }
 function renderDetail(){
   var d = BYID[sel], el = $('detail');
@@ -766,6 +777,7 @@ $('gate').addEventListener('keydown', function(e){
 });
 $('gateOk').addEventListener('click', function(){ store('picuAck', VERSION); $('gate').classList.add('hidden'); gateInert(false); $('wt').focus(); });
 
+$('quick').innerHTML = ['adrenaline','noradrenaline','midazolam','fentanyl','ketamine','morphine','rocuronium','levetiracetam','salbutamol','ceftriaxone','vancomycin','furosemide'].map(function(id){ return '<button class="chip" data-go="' + id + '">' + esc(BYID[id].n) + '</button>'; }).join('');
 renderCats(); setReview(reviewOn); showTab('drugs'); readPt();
 var h0 = decodeURIComponent(location.hash.slice(1)); if(BYID[h0]) pick(h0, false);
 })();
