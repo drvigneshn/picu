@@ -72,6 +72,7 @@
   .ptwarn{margin-top:6px; font-size:13px; color:var(--amber); background:var(--amber-bg); border-radius:var(--r-sm); padding:6px 10px}
 
   /* tabs */
+  .tabl{display:flex; gap:4px}
   .tabs{display:flex; gap:4px; padding:8px 14px 0; overflow-x:auto; background:var(--bg)}
   .tab{min-height:44px; padding:0 14px; border:1px solid var(--line); border-bottom:none; border-radius:var(--r-sm) var(--r-sm) 0 0; background:var(--card2); color:var(--dim); white-space:nowrap; font-size:14px}
   .tab.on{background:var(--card); color:var(--txt); font-weight:600}
@@ -81,7 +82,7 @@
   /* drugs */
   .search{width:100%; height:48px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--bg); padding:0 14px; font-size:16px}
   .chips{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0}
-  .chip{min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:var(--card2); font-size:13px}
+  .chip{min-height:44px; min-width:44px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:var(--card2); font-size:13px}
   .chip.on{background:var(--blue); border-color:var(--blue); color:var(--on-blue)}
   .split{display:grid; grid-template-columns:1fr; gap:14px}
   @media (min-width:900px){ .split{grid-template-columns:minmax(260px,340px) 1fr} .list{max-height:calc(100vh - 260px); overflow:auto; position:sticky; top:150px} }
@@ -133,7 +134,7 @@
   .prep input{height:44px; width:100px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:0 8px}
   .prep .u{font-size:13px; color:var(--dim); padding-bottom:12px}
   .rule{font-size:15px; margin:6px 0}
-  .rule b{color:var(--red); font-size:18px}
+  .rule b{color:var(--txt); font-size:18px}
   table{border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums}
   th,td{border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top}
   th{font-size:12px; color:var(--dim); font-weight:600}
@@ -145,7 +146,7 @@
 
   /* review */
   .rvbar{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center}
-  .rvb{min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); font-size:13px}
+  .rvb{min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); font-size:13px}
   .rvb.ok.on{background:var(--green); border-color:var(--green); color:var(--on-green)}
   .rvb.chg.on{background:var(--red-fill); border-color:var(--red-fill); color:var(--on-red)}
   .rvnote{width:100%; min-height:60px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:8px; margin-top:6px}
@@ -210,16 +211,16 @@
   <div class="ptwarn hidden" id="ptWarn" role="alert"></div>
 </section>
 
-<nav class="tabs" role="tablist" aria-label="Sections">
-  <button class="tab on" role="tab" data-tab="drugs">Drugs</button>
-  <button class="tab" role="tab" data-tab="inf">Infusions</button>
-  <button class="tab" role="tab" data-tab="resus">Resus</button>
-  <button class="tab" role="tab" data-tab="ref">Reference</button>
-  <button class="tab" role="tab" data-tab="review">Review</button>
-</nav>
+<nav class="tabs" aria-label="Sections"><div class="tabl" role="tablist" aria-label="Sections">
+  <button class="tab on" role="tab" data-tab="drugs" id="t-drugs" aria-controls="p-drugs">Drugs</button>
+  <button class="tab" role="tab" data-tab="inf" id="t-inf" aria-controls="p-inf">Infusions</button>
+  <button class="tab" role="tab" data-tab="resus" id="t-resus" aria-controls="p-resus">Resus</button>
+  <button class="tab" role="tab" data-tab="ref" id="t-ref" aria-controls="p-ref">Reference</button>
+  <button class="tab" role="tab" data-tab="review" id="t-review" aria-controls="p-review">Review</button>
+</div></nav>
 
 <main>
-  <section class="pane" id="p-drugs" role="tabpanel">
+  <section class="pane" id="p-drugs" role="tabpanel" aria-labelledby="t-drugs">
     <input class="search" id="q" type="search" placeholder="Search drugs (generic or other name)…" autocomplete="off" aria-label="Search drugs">
     <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
     <div class="split">
@@ -228,15 +229,15 @@
     </div>
   </section>
 
-  <section class="pane hidden" id="p-inf" role="tabpanel">
+  <section class="pane hidden" id="p-inf" role="tabpanel" aria-labelledby="t-inf">
     <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Every infusion in the dataset. The default dilution is a weight-based "rule": edit the amount or volume to match your unit's standard concentration, and the rates recalculate.</p>
     <input class="search" id="qi" type="search" placeholder="Filter infusions…" autocomplete="off" aria-label="Filter infusions">
     <div id="infList" style="margin-top:10px"></div>
   </section>
 
-  <section class="pane hidden" id="p-resus" role="tabpanel"><div id="resus"></div></section>
-  <section class="pane hidden" id="p-ref" role="tabpanel"><div id="ref"></div></section>
-  <section class="pane hidden" id="p-review" role="tabpanel"><div id="review"></div></section>
+  <section class="pane hidden" id="p-resus" role="tabpanel" aria-labelledby="t-resus"><div id="resus"></div></section>
+  <section class="pane hidden" id="p-ref" role="tabpanel" aria-labelledby="t-ref"><div id="ref"></div></section>
+  <section class="pane hidden" id="p-review" role="tabpanel" aria-labelledby="t-review"><div id="review"></div></section>
 </main>
 
 <footer>
@@ -392,8 +393,9 @@ function infHTML(I, key){
     h += '<div class="needwt" style="margin-top:6px">Enter weight to make up the syringe and see rates.</div>';
   } else {
     var st = infState[key] || (infState[key] = infDefault(I));
-    h += '<div class="prep"><div class="fld"><label>Drug amount</label><input type="number" inputmode="decimal" step="any" data-f="amt" value="' + (st.amt != null ? st.amt : '') + '"></div><span class="u">' + esc(I.prep.u) + ' in</span>';
-    h += '<div class="fld"><label>Total volume</label><input type="number" inputmode="decimal" step="any" data-f="vol" value="' + st.vol + '"></div><span class="u">mL</span>';
+    var uid = key.replace(/[^a-z0-9]/gi, '-');
+    h += '<div class="prep"><div class="fld"><label for="a-' + uid + '">Drug amount</label><input id="a-' + uid + '" type="number" inputmode="decimal" step="any" data-f="amt" value="' + (st.amt != null ? st.amt : '') + '"></div><span class="u">' + esc(I.prep.u) + ' in</span>';
+    h += '<div class="fld"><label for="v-' + uid + '">Total volume</label><input id="v-' + uid + '" type="number" inputmode="decimal" step="any" data-f="vol" value="' + st.vol + '"></div><span class="u">mL</span>';
     h += '<button class="smallbtn" data-act="reset">Reset</button></div>';
     h += '<div data-out></div>';
     h += '<div class="custom"><label>Dose <input type="number" inputmode="decimal" step="any" data-c="dose"> ' + esc(I.u) + '</label> → <output data-o="rate">–</output> mL/h</div>';
@@ -646,7 +648,7 @@ function renderReview(){
   h += '<p style="font-size:14px;margin:0 0 8px">Every dose in this pilot is unverified. Turn on Review mode, open each drug, and mark every line <b>✓ Correct</b> or <b>✎ Needs change</b> with what it should say. Your marks are saved on this device only; export them to send back.</p>';
   h += '<div class="fld" style="margin:8px 0"><label for="rvBy">Reviewer name</label><input class="txt" id="rvBy" value="' + esc(RV.by) + '" placeholder="e.g. Dr A. Kumar, PICU"></div>';
   h += '<div class="btnrow"><button class="pbtn" id="rvToggle">' + (reviewOn ? 'Turn review mode off' : 'Turn review mode on') + '</button></div>';
-  h += '<div class="prog" aria-label="Review progress"><i style="width:' + pct + '%"></i></div>';
+  h += '<div class="prog" role="progressbar" aria-label="Review progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>';
   h += '<p style="font-size:14px">' + (ok + chg) + ' of ' + tot + ' dose lines reviewed (' + pct + '%) · <b style="color:var(--green)">' + ok + ' correct</b> · <b style="color:var(--red)">' + chg + ' need change</b></p>';
   h += '<div class="btnrow"><button class="obtn" id="rvExport">Download review file</button><button class="obtn" id="rvCopy">Copy changes as text</button><button class="dbtn" id="rvClear">Clear all marks</button></div>';
   if(lines.length){
@@ -689,7 +691,7 @@ function setReview(on){
 var tab = 'drugs';
 function showTab(t){
   tab = t;
-  document.querySelectorAll('.tab').forEach(function(b){ var on = b.getAttribute('data-tab') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  document.querySelectorAll('.tab').forEach(function(b){ var on = b.getAttribute('data-tab') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
   ['drugs','inf','resus','ref','review'].forEach(function(x){ $('p-' + x).classList.toggle('hidden', x !== t); });
   renderAll();
 }
@@ -712,6 +714,13 @@ applyTheme();
 
 $('bReview').addEventListener('click', function(){ setReview(!reviewOn); });
 document.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); }); });
+document.querySelector('.tabl').addEventListener('keydown', function(e){
+  var tabs = [].slice.call(document.querySelectorAll('.tab')), i = tabs.indexOf(document.activeElement);
+  if(i < 0) return;
+  var j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+  if(j < 0) return;
+  e.preventDefault(); tabs[j].focus(); showTab(tabs[j].getAttribute('data-tab'));
+});
 ['wt','ageY','ageM','ht'].forEach(function(id){ $(id).addEventListener('input', function(){ infState = {}; readPt(); }); });
 $('bEst').addEventListener('click', function(){
   readPt();
@@ -734,10 +743,19 @@ $('q').addEventListener('keydown', function(e){
 });
 
 /* disclaimer gate: once per version */
-if(store('picuAck') === VERSION) $('gate').classList.add('hidden'); else $('gateOk').focus();
-$('gateOk').addEventListener('click', function(){ store('picuAck', VERSION); $('gate').classList.add('hidden'); $('wt').focus(); });
+var BG = ['header.apphead', 'section.pt', 'nav.tabs', 'main', 'footer'];
+function gateInert(on){ BG.forEach(function(q){ var e = document.querySelector(q); if(e){ if(on) e.setAttribute('inert', ''); else e.removeAttribute('inert'); } }); }
+if(store('picuAck') === VERSION) $('gate').classList.add('hidden');
+else { gateInert(true); $('gateOk').focus(); }
+$('gate').addEventListener('keydown', function(e){
+  if(e.key !== 'Tab') return;
+  var f = $('gate').querySelectorAll('button, a[href]'), first = f[0], last = f[f.length - 1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+$('gateOk').addEventListener('click', function(){ store('picuAck', VERSION); $('gate').classList.add('hidden'); gateInert(false); $('wt').focus(); });
 
-renderCats(); setReview(reviewOn); readPt();
+renderCats(); setReview(reviewOn); showTab('drugs'); readPt();
 var h0 = decodeURIComponent(location.hash.slice(1)); if(BYID[h0]) pick(h0, false);
 })();
 </script>
