@@ -11,6 +11,10 @@ reference tables, consultant review mode). Plain HTML/CSS/JS, no build step. Par
   (modelled on the cbc repo's about/privacy/terms). Keep their footer links in sync.
 - `sw.js` — service worker (offline). `manifest.webmanifest`, icons (`icon.svg` + PNGs).
 
+## Design
+Read `DESIGN.md` before UI changes (dose readout, colour meanings, 44px targets, one emphasis
+device per element, copy rules).
+
 ## Data rules (important)
 - The dataset is written independently from standard paediatric references. **Never copy text
   or tables from Frank Shann's "Drug Doses" or any other copyrighted handbook** into this repo.

@@ -65,6 +65,7 @@
   .clrbtn{height:44px; padding:0 12px; border:1px solid var(--red); color:var(--red); border-radius:var(--r-sm); background:transparent; font-size:13px}
   .ptsum{font-size:13px; color:var(--dim); margin-top:6px}
   .ptsum b{color:var(--txt)}
+  .ptsum{min-height:19px}
   @media (max-width:699px){
     .pt{position:static; padding:8px 12px}
     .ptrow{gap:6px}
@@ -214,7 +215,7 @@
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="box">
     <h2 id="gateT">Before you use PICU Companion</h2>
-    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.1.0</b>.</p>
+    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.2.0</b>.</p>
     <ul>
       <li><b>Pilot dataset: every dose is awaiting PICU consultant review.</b> Check each dose against your local formulary or a second reference before giving it.</li>
       <li>Doses are for children older than 1 month unless stated. Neonatal doses differ.</li>
@@ -229,7 +230,7 @@
 
 <header class="apphead">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
-  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.1.0</span></small></h1>
+  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.2.0</span></small></h1>
   <span class="hsp"></span>
   <button class="rvpill hidden" id="bReview" aria-pressed="true">Review mode on · turn off</button>
   <button class="hbtn" id="bTheme">Theme: Auto</button>
@@ -244,7 +245,7 @@
     <div class="acts"><button class="estbtn" id="bEst" type="button">Estimate weight from age</button>
     <button class="clrbtn" id="bClr" type="button">Clear patient</button></div>
   </div>
-  <div class="ptsum" id="ptSum" aria-live="polite"></div>
+  <div class="ptsum" id="ptSum" aria-live="polite"><b style="color:var(--blue)">Enter the weight</b> to calculate doses</div>
   <div class="ptwarn hidden" id="ptWarn" role="alert"></div>
 </section>
 
@@ -279,7 +280,7 @@
 
 <footer>
   <nav class="flinks" aria-label="About and legal"><a href="about.html">About</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://pediaos.com">PediaOS</a></nav>
-  PICU Companion <span class="ver-txt">v0.1.0</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
+  PICU Companion <span class="ver-txt">v0.2.0</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
   Pilot dataset awaiting consultant review. Not a substitute for clinical judgement or your local formulary.
 </footer>
 
@@ -287,7 +288,7 @@
 <script>
 (function(){
 'use strict';
-var VERSION = 'v0.1.0';
+var VERSION = 'v0.2.0';
 var $ = function(id){ return document.getElementById(id); };
 var DRUGS = window.DRUGS, CATS = window.CATS;
 var BYID = {}; DRUGS.forEach(function(d){ BYID[d.id] = d; });
