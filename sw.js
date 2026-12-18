@@ -1,4 +1,4 @@
-const CACHE = 'picu-v0.3.0';
+const CACHE = 'picu-v0.3.1';
 const CORE = ['./', 'index.html', 'drugs.js', 'about.html', 'disclaimer.html', 'privacy.html', 'terms.html', 'page.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

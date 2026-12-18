@@ -91,7 +91,7 @@
     transform:translateY(-100%); transition:transform .16s ease-out; visibility:hidden}
   .strip.show{transform:none; visibility:visible}
   .strip .sback{min-height:44px; min-width:44px; border:none; background:none; color:var(--blue); font-size:22px; font-weight:600; padding:0 6px; display:none}
-  body.detail-open .strip .sback{display:inline-block}
+  @media (max-width:699px){ body.detail-open .strip .sback{display:inline-block} }
   .strip .swt{display:flex; align-items:baseline; gap:6px; min-width:0; padding-left:6px}
   .strip .swt b{font-size:20px; font-variant-numeric:tabular-nums}
   .strip .swt span{font-size:13px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -148,10 +148,6 @@
   }
   @media (max-width:699px){
     .chips{margin:10px -12px 12px; padding:0 12px}
-    .conv{display:grid; grid-template-columns:1fr auto; gap:6px 8px}
-    .conv .lbl{grid-column:1/-1}
-    .conv .eq{display:none}
-    .conv input{width:100%}
     body.detail-open #p-drugs .searchw, body.detail-open #cats, body.detail-open #listWrap{display:none}
     body:not(.detail-open) #detail{display:none}
     body.detail-open .back{display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 4px; margin:-6px 0 6px; border:none; background:none; color:var(--blue); font-weight:600; font-size:15px}
@@ -212,6 +208,12 @@
   .conv{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:10px 12px; background:var(--card2); border-radius:var(--r-sm)}
   .conv .eq{color:var(--dim); font-weight:700; padding:0 2px}
   .conv .lbl{font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--dim); margin-right:4px}
+  @media (max-width:1099px){
+    .conv{display:grid; grid-template-columns:minmax(0,160px) auto; justify-content:start; gap:6px 8px}
+    .conv .lbl{grid-column:1/-1}
+    .conv .eq{display:none}
+    .conv input{width:100%}
+  }
   .conv input.hi{border-color:var(--amber); color:var(--amber)}
   .inf .warn{margin:4px 0 8px; font-size:13px; color:var(--amber); background:var(--amber-bg); border-radius:var(--r-sm); padding:8px 12px}
 
@@ -289,7 +291,7 @@
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="box">
     <h2 id="gateT">Before you use PICU Companion</h2>
-    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.3.0</b>.</p>
+    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.3.1</b>.</p>
     <ul>
       <li><b>Pilot dataset: every dose is awaiting PICU consultant review.</b> Check each dose against your local formulary or a second reference before giving it.</li>
       <li>Doses are for children older than 1 month unless stated. Neonatal doses differ.</li>
@@ -305,7 +307,7 @@
 <div class="top">
 <header class="apphead">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
-  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.3.0</span></small></h1>
+  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.3.1</span></small></h1>
   <span class="hsp"></span>
   <button class="rvpill hidden" id="bReview" aria-pressed="true">Review mode on · turn off</button>
   <button class="hbtn" id="bTheme">Theme: Auto</button>
@@ -363,7 +365,7 @@
 
 <footer>
   <nav class="flinks" aria-label="About and legal"><a href="about.html">About</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://pediaos.com">PediaOS</a></nav>
-  PICU Companion <span class="ver-txt">v0.3.0</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
+  PICU Companion <span class="ver-txt">v0.3.1</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
   Pilot dataset awaiting consultant review. Not a substitute for clinical judgement or your local formulary.
 </footer>
 
@@ -371,7 +373,7 @@
 <script>
 (function(){
 'use strict';
-var VERSION = 'v0.3.0';
+var VERSION = 'v0.3.1';
 var $ = function(id){ return document.getElementById(id); };
 var DRUGS = window.DRUGS, CATS = window.CATS;
 var BYID = {}; DRUGS.forEach(function(d){ BYID[d.id] = d; });
