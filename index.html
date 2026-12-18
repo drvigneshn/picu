@@ -46,7 +46,7 @@
   .vbadge{font-size:11px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 7px; margin-left:4px; vertical-align:middle}
   .hsp{flex:1}
   .hbtn{min-height:44px; min-width:44px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card2); font-size:13px}
-  .hbtn.on{border-color:var(--violet); color:var(--violet)}
+  .rvpill{min-height:44px; padding:0 14px; border:1px solid var(--violet); border-radius:999px; background:transparent; color:var(--violet); font-size:13px; font-weight:600}
 
   /* patient bar */
   .pt{position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1px solid var(--line); padding:8px 14px 10px}
@@ -54,8 +54,13 @@
   .fld{display:flex; flex-direction:column; gap:2px}
   .fld label{font-size:12px; color:var(--dim)}
   .fld input{height:44px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--bg); padding:0 10px; width:90px}
-  .fld.wt input{width:110px; font-size:20px; font-weight:700; border-color:var(--blue)}
-  .fld.wt input:placeholder-shown{border-color:var(--red)}
+  .pt input[type=number]{-moz-appearance:textfield; appearance:textfield}
+  .pt input::-webkit-outer-spin-button,.pt input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .unitin{position:relative}
+  .unitin span{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:15px; color:var(--dim); pointer-events:none}
+  .fld.wt label{color:var(--txt); font-weight:600}
+  .fld.wt input{width:132px; height:52px; font-size:24px; font-weight:700; padding-right:38px; border:2px solid var(--blue); background:var(--card)}
+  .ptrow .acts{display:flex; gap:8px; margin-left:auto}
   .estbtn{height:44px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card2); font-size:13px}
   .clrbtn{height:44px; padding:0 12px; border:1px solid var(--red); color:var(--red); border-radius:var(--r-sm); background:transparent; font-size:13px}
   .ptsum{font-size:13px; color:var(--dim); margin-top:6px}
@@ -63,20 +68,23 @@
   @media (max-width:699px){
     .pt{position:static; padding:8px 12px}
     .ptrow{gap:6px}
-    .fld input{width:66px}
-    .fld.wt input{width:96px}
-    .fld.ht input{width:78px}
-    .estbtn,.clrbtn{padding:0 10px}
-    .apphead h1 small{display:none}
+    .fld input{width:64px}
+    .fld.wt input{width:116px}
+    .fld.ht input{width:82px}
+    .ptrow .acts{margin-left:0; width:100%}
+    .estbtn,.clrbtn{padding:0 10px; flex:1}
+    .apphead{padding:8px 12px}
   }
   .ptwarn{margin-top:6px; font-size:13px; color:var(--amber); background:var(--amber-bg); border-radius:var(--r-sm); padding:6px 10px}
 
   /* tabs */
-  .tabl{display:flex; gap:4px}
-  .tabs{display:flex; gap:4px; padding:8px 14px 0; overflow-x:auto; background:var(--bg)}
-  .tab{min-height:44px; padding:0 14px; border:1px solid var(--line); border-bottom:none; border-radius:var(--r-sm) var(--r-sm) 0 0; background:var(--card2); color:var(--dim); white-space:nowrap; font-size:14px}
-  .tab.on{background:var(--card); color:var(--txt); font-weight:600}
-  main{background:var(--card); border-top:1px solid var(--line); min-height:60vh}
+  .tabs{background:var(--card); border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none}
+  .tabl{display:flex; max-width:1200px; margin:0 auto; padding:0 6px}
+  .tab{min-height:48px; padding:0 14px; border:none; border-bottom:3px solid transparent; background:none; color:var(--dim); white-space:nowrap; font-size:15px; font-weight:500}
+  .tab:hover{color:var(--txt)}
+  .tab.on{color:var(--txt); font-weight:600; border-bottom-color:var(--blue)}
+  @media (max-width:520px){ .tab{flex:1 0 auto; padding:0 8px; font-size:14px} }
+  main{background:var(--card); min-height:60vh}
   .pane{padding:14px; max-width:1200px; margin:0 auto}
 
   /* drugs */
@@ -196,20 +204,20 @@
 
 <header class="apphead">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
-  <h1>PICU Companion <span class="vbadge">v0.1.0</span><small>a <a href="https://pediaos.com">PediaOS</a> product</small></h1>
+  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.1.0</span></small></h1>
   <span class="hsp"></span>
-  <button class="hbtn" id="bReview" title="Review mode">Review: off</button>
+  <button class="rvpill hidden" id="bReview" aria-pressed="true">Review mode on · turn off</button>
   <button class="hbtn" id="bTheme">Theme: Auto</button>
 </header>
 
 <section class="pt" aria-label="Patient">
   <div class="ptrow">
-    <div class="fld wt"><label for="wt">Weight (kg)</label><input id="wt" type="number" inputmode="decimal" min="0.3" max="200" step="0.1" placeholder="kg"></div>
-    <div class="fld"><label for="ageY">Age (years)</label><input id="ageY" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="y"></div>
-    <div class="fld"><label for="ageM">+ months</label><input id="ageM" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="mo"></div>
-    <div class="fld ht"><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="decimal" min="30" max="220" step="1" placeholder="opt."></div>
-    <button class="estbtn" id="bEst" type="button">Weight from age</button>
-    <button class="clrbtn" id="bClr" type="button">New patient</button>
+    <div class="fld wt"><label for="wt">Weight</label><div class="unitin"><input id="wt" type="number" inputmode="decimal" min="0.3" max="200" step="0.1" aria-describedby="ptSum"><span aria-hidden="true">kg</span></div></div>
+    <div class="fld"><label for="ageY">Age, years</label><input id="ageY" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="y"></div>
+    <div class="fld"><label for="ageM">months</label><input id="ageM" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="mo"></div>
+    <div class="fld ht"><label for="ht">Height, cm</label><input id="ht" type="number" inputmode="decimal" min="30" max="220" step="1" placeholder="opt."></div>
+    <div class="acts"><button class="estbtn" id="bEst" type="button">Estimate weight from age</button>
+    <button class="clrbtn" id="bClr" type="button">Clear patient</button></div>
   </div>
   <div class="ptsum" id="ptSum" aria-live="polite"></div>
   <div class="ptwarn hidden" id="ptWarn" role="alert"></div>
@@ -300,10 +308,10 @@ function readPt(){
   P.ht = (h >= 30 && h <= 220) ? h : null;
   var s = [];
   if(P.wt){
-    s.push('Weight <b>' + fmt(P.wt) + ' kg</b>');
-    var b = bsa(); s.push('BSA <b>' + b.v.toFixed(2) + ' m²</b>' + (b.est ? ' (estimated from weight; add height for Mosteller)' : ' (Mosteller)'));
-  } else s.push('<b style="color:var(--red)">Enter a weight</b> to calculate doses');
-  if(P.age != null) s.push('Age <b>' + ageTxt(P.age) + '</b>');
+    s.push('<b>' + fmt(P.wt) + ' kg</b>');
+    if(P.age != null) s.push('<b>' + ageTxt(P.age) + '</b>');
+    var b = bsa(); s.push('BSA <b>' + b.v.toFixed(2) + ' m²</b>' + (b.est ? ' (from weight)' : ''));
+  } else s.push('<b style="color:var(--blue)">Enter the weight</b> to calculate doses' + (P.age != null ? ' · ' + ageTxt(P.age) : ''));
   $('ptSum').innerHTML = s.join(' · ');
   var warn = '';
   if($('wt').value && !P.wt) warn = 'Weight must be between 0.3 and 200 kg.';
@@ -686,9 +694,7 @@ function lineOf(k){
 }
 function setReview(on){
   reviewOn = on; store('picuReviewOn', on ? '1' : '0');
-  $('bReview').textContent = 'Review: ' + (on ? 'on' : 'off');
-  $('bReview').classList.toggle('on', on);
-  $('bReview').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('bReview').classList.toggle('hidden', !on);
   renderAll();
 }
 
