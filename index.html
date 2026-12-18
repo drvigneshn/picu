@@ -104,7 +104,8 @@
     body:not(.detail-open) #detail{display:none}
     body.detail-open .back{display:inline-flex; align-items:center; margin-bottom:10px}
   }
-  .forwt{font-size:14px; font-weight:600; color:var(--blue); margin:2px 0 4px}
+  .status{display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:6px 0 2px}
+  .forwt{font-size:15px; font-weight:600; color:var(--blue)}
   .li{display:flex; align-items:baseline; gap:8px; min-height:48px; padding:12px 14px; border:none; border-bottom:1px solid var(--line); border-radius:0; background:var(--card); text-align:left; width:100%}
   .li:last-child{border-bottom:none}
   .li:hover{background:var(--card2)}
@@ -122,21 +123,25 @@
   .quick{display:flex; flex-wrap:wrap; gap:8px}
   .card{border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); padding:14px; margin-bottom:12px}
   .dh{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
-  .dh h2{margin:0; font-size:22px}
+  .dh h2{margin:0; font-size:24px; letter-spacing:-.2px}
   .dh .ak{color:var(--dim); font-size:14px}
-  .form{font-size:13px; color:var(--dim); margin:4px 0 8px}
-  .unv{display:inline-block; font-size:12px; color:var(--amber); background:var(--amber-bg); border-radius:999px; padding:2px 10px; margin:4px 0}
-  .ver{display:inline-block; font-size:12px; color:var(--green); background:var(--green-bg); border-radius:999px; padding:2px 10px; margin:4px 0}
+  .form{font-size:14px; color:var(--dim); margin:2px 0 0}
+  .unv{font-size:12px; font-weight:600; color:var(--amber); background:var(--amber-bg); border-radius:999px; padding:3px 10px}
+  .ver{font-size:12px; font-weight:600; color:var(--green); background:var(--green-bg); border-radius:999px; padding:3px 10px}
   h3{font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--dim); margin:16px 0 6px}
   .dose{border-top:1px solid var(--line); padding:10px 0}
   .dose:first-of-type{border-top:none}
-  .dose .ind{font-weight:600; font-size:15px}
+  .dose{padding:14px 0}
+  .dose .ind{font-weight:600; font-size:16px}
   .dose .rt{font-size:13px; color:var(--dim)}
-  .dose .val{font-size:24px; font-weight:700; color:var(--red); margin:2px 0; font-variant-numeric:tabular-nums}
-  .dose .val small{font-size:15px; font-weight:600}
-  .dose .vol{font-size:15px; font-weight:600}
-  .dose .s{font-size:12px; color:var(--dim)}
-  .dose .cap{display:inline-block; font-size:12px; font-weight:600; color:var(--amber); background:var(--amber-bg); border-radius:999px; padding:1px 8px; margin-left:6px; vertical-align:middle}
+  .dose .rd{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 10px; margin:4px 0 2px}
+  .dose .val,.dose .vol{font-size:26px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums}
+  .dose .val{color:var(--red)}
+  .dose .val small,.dose .vol small{font-size:16px; font-weight:600}
+  .dose .eq{font-size:18px; color:var(--dim)}
+  .dose > .val{font-size:18px; color:var(--red); font-weight:700}
+  .dose .s{font-size:13px; color:var(--dim)}
+  .dose .cap{align-self:center; font-size:12px; font-weight:600; color:var(--amber); background:var(--amber-bg); border-radius:999px; padding:2px 8px}
   .dose .nt{font-size:13px; margin-top:4px}
   .bands{display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:4px 0; font-size:15px}
   .bands .m{font-weight:700; color:var(--red)}
@@ -372,15 +377,18 @@ function lineHTML(L, key){
     if(b.by === 'm2' && P.wt){ var s = bsa(); mult = s.v; }
     var sub = fmtR(d) + ' ' + uDisp(L.u);
     if(L.mx != null) sub += ' · max ' + fmt(L.mx) + ' ' + b.base;
-    if(!b.by){
-      h += '<div class="val">' + fmtR(d) + ' <small>' + esc(b.base) + '</small></div>';
-      if(L.c) h += '<div class="vol">= ' + fmtR(d.map(function(x){ return x / L.c; })) + ' mL</div>';
-    } else if(mult){
-      var v = d.map(function(x){ return x * mult; }), capped = false;
-      if(L.mx != null) v = v.map(function(x){ if(x > L.mx * 1.0001){ capped = true; return L.mx; } return x; });
-      h += '<div class="val">' + fmtR(v) + ' <small>' + esc(b.base) + '</small>' + (capped ? '<span class="cap">capped at max</span>' : '') + '</div>';
-      if(L.c) h += '<div class="vol">= ' + fmtR(v.map(function(x){ return x / L.c; })) + ' mL <span class="s">of ' + esc(L.cl || (fmt(L.c) + ' ' + b.base + '/mL')) + '</span></div>';
-      else if(L.cl) h += '<div class="s">Strength: ' + esc(L.cl) + '</div>';
+    var strength = L.c ? 'of ' + (L.cl || fmt(L.c) + ' ' + b.base + '/mL') : (L.cl || '');
+    if(!b.by || mult){
+      var v = d, capped = false;
+      if(mult){
+        v = d.map(function(x){ return x * mult; });
+        if(L.mx != null) v = v.map(function(x){ if(x > L.mx * 1.0001){ capped = true; return L.mx; } return x; });
+      } else sub = '';
+      h += '<div class="rd"><span class="val">' + fmtR(v) + '<small> ' + esc(b.base) + '</small></span>';
+      if(L.c) h += '<span class="eq" aria-hidden="true">=</span><span class="vol"><span class="sr">equals </span>' + fmtR(v.map(function(x){ return x / L.c; })) + '<small> mL</small></span>';
+      if(capped) h += '<span class="cap">capped at max</span>';
+      h += '</div>';
+      if(strength) sub = strength + (sub ? ' · ' + sub : '');
     } else {
       h += '<div class="val">' + fmtR(d) + ' <small>' + esc(uDisp(L.u)) + '</small></div>';
       h += '<div class="needwt">Enter weight' + (b.by === 'm2' ? ' (and ideally height)' : '') + ' to calculate.</div>';
@@ -551,9 +559,10 @@ function renderDetail(){
   var d = BYID[sel], el = $('detail');
   if(!d){ return; }
   var h = '<button class="obtn back" id="bBack">‹ All drugs</button><div class="card"><div class="dh"><h2>' + esc(d.n) + '</h2>' + (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</div>';
-  h += '<div class="form">' + esc(d.form || '') + ' · ' + d.cat.map(function(c){ return esc(CATS[c]); }).join(', ') + '</div>';
-  h += '<div class="forwt">' + (P.wt ? 'Doses for ' + fmt(P.wt) + ' kg' + (P.age != null ? ', ' + ageTxt(P.age) : '') : '<span style="color:var(--red)">No weight entered: per-kg doses only</span>') + '</div>';
-  h += d.rev ? '<span class="ver">Reviewed: ' + esc(d.rev) + '</span>' : '<span class="unv">Awaiting PICU consultant review: verify before use</span>';
+  h += '<div class="form">' + esc(d.form || '') + '</div><div class="status">';
+  h += '<span class="forwt">' + (P.wt ? 'For ' + fmt(P.wt) + ' kg' + (P.age != null ? ' · ' + ageTxt(P.age) : '') : '<span style="color:var(--red)">No weight: per-kg doses only</span>') + '</span>';
+  h += d.rev ? '<span class="ver">Reviewed: ' + esc(d.rev) + '</span>' : '<span class="unv">Unreviewed: verify before use</span>';
+  h += '</div>';
   if(d.doses && d.doses.length){ h += '<h3>Doses</h3>'; d.doses.forEach(function(L, i){ h += lineHTML(L, d.id + '#d' + i); }); }
   if(d.inf && d.inf.length){ h += '<h3>Infusions</h3>'; d.inf.forEach(function(I, i){ h += infHTML(I, d.id + '#i' + i); }); }
   if(d.note) h += '<div class="note">' + esc(d.note) + '</div>';
