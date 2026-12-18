@@ -150,22 +150,32 @@
   .needwt{font-size:13px; color:var(--blue)}
 
   /* infusion */
-  .inf{border:1px solid var(--line); border-radius:var(--r-md); padding:12px; margin:8px 0; background:var(--card2)}
-  .inf .ind{font-weight:600}
-  .inf .rng{font-size:13px; color:var(--dim)}
+  .inf{border-top:1px solid var(--line); padding:14px 0}
+  h3 + .inf{border-top:none}
+  .inf .ind{font-weight:600; font-size:16px}
+  .inf .rt{font-size:13px; color:var(--dim)}
+  .syr{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:10px 0 4px}
+  .syr .lbl{font-weight:600; font-size:14px; margin-right:4px}
+  .syr input{height:44px; width:92px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:0 10px; font-size:16px; font-weight:600}
+  .syr .u{font-size:14px; color:var(--dim)}
+  .syr .rst{min-height:44px; margin-left:4px}
+  .inf .dil{font-size:13px; color:var(--dim); margin-bottom:6px}
+  .inf .nt{font-size:13px; margin-top:8px}
+  table.rates{width:auto; min-width:220px; margin:4px 0 6px}
+  table.rates td,table.rates th{padding:5px 16px 5px 0}
+  .conv{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:6px; font-size:14px}
+  .conv input{height:44px; width:84px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:0 8px; margin:0 4px}
+  .conv output{font-weight:700; color:var(--red)}
   .prep{display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin:8px 0}
   .prep input{height:44px; width:100px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:0 8px}
   .prep .u{font-size:13px; color:var(--dim); padding-bottom:12px}
-  .rule{font-size:15px; margin:6px 0}
-  .rule b{color:var(--txt); font-size:18px}
+  .rule{font-size:15px; margin:8px 0 4px}
+  .rule b{color:var(--red); font-size:22px; font-variant-numeric:tabular-nums}
+  .rule .s{color:var(--dim); font-size:14px}
   table{border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums}
   th,td{border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top}
   th{font-size:12px; color:var(--dim); font-weight:600}
   td.n{font-weight:700}
-  .custom{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; font-size:14px}
-  .custom input{height:44px; width:90px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:0 8px}
-  .custom output{font-weight:700; color:var(--red)}
-  .smallbtn{min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); font-size:13px}
 
   /* review */
   .rvbar{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center}
@@ -257,7 +267,7 @@
   </section>
 
   <section class="pane hidden" id="p-inf" role="tabpanel" aria-labelledby="t-inf">
-    <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Every infusion in the dataset. The default dilution is a weight-based "rule": edit the amount or volume to match your unit's standard concentration, and the rates recalculate.</p>
+    <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Edit the syringe to match your unit's standard; rates update as you type.</p>
     <input class="search" id="qi" type="search" placeholder="Filter infusions…" autocomplete="off" aria-label="Filter infusions">
     <div id="infList" style="margin-top:10px"></div>
   </section>
@@ -410,29 +420,24 @@ function infDefault(I){
   return { amt: P.wt ? +fmt(I.prep.kg * P.wt) : null, vol: I.prep.vol };
 }
 function infHTML(I, key){
-  var m = I.u.match(/^(.+)\/kg\/(min|h)$/);
   var h = '<div class="inf" data-key="' + key + '"><div class="ind">' + esc(I.i) + '</div>';
-  h += '<div class="rng">Range ' + fmtR(I.d) + ' ' + esc(I.u) + ' · diluent: ' + esc(I.dil || '—') + '</div>';
-  var rule = I.prep.kg ? fmt(I.prep.kg) + ' ' + I.prep.u + '/kg in ' + I.prep.vol + ' mL' : fmt(I.prep.conc) + ' ' + I.prep.u + '/mL';
-  var one = null;
-  if(m && UNIT[m[1]] && UNIT[I.prep.u] && UNIT[m[1]][0] === UNIT[I.prep.u][0]){
-    var fac = UNIT[I.prep.u][1] / UNIT[m[1]][1];
-    if(I.prep.kg) one = I.prep.kg * fac / I.prep.vol / (m[2] === 'min' ? 60 : 1);
-  }
-  h += '<div class="s" style="font-size:13px;color:var(--dim)">Default: ' + esc(rule) + (one ? ' → 1 mL/h = ' + fmt(one) + ' ' + esc(I.u) : '') + '</div>';
+  h += '<div class="rt">Range ' + fmtR(I.d) + ' ' + esc(I.u) + '</div>';
   if(!P.wt){
-    h += '<div class="needwt" style="margin-top:6px">Enter weight to make up the syringe and see rates.</div>';
+    var rule = I.prep.kg ? fmt(I.prep.kg) + ' ' + I.prep.u + '/kg in ' + I.prep.vol + ' mL' : fmt(I.prep.conc) + ' ' + I.prep.u + '/mL';
+    h += '<div class="needwt" style="margin-top:6px">Enter weight to make up the syringe. Standard: ' + esc(rule) + '.</div>';
   } else {
     var st = infState[key] || (infState[key] = infDefault(I));
-    var uid = key.replace(/[^a-z0-9]/gi, '-');
-    h += '<div class="prep"><div class="fld"><label for="a-' + uid + '">Drug amount</label><input id="a-' + uid + '" type="number" inputmode="decimal" step="any" data-f="amt" value="' + (st.amt != null ? st.amt : '') + '"></div><span class="u">' + esc(I.prep.u) + ' in</span>';
-    h += '<div class="fld"><label for="v-' + uid + '">Total volume</label><input id="v-' + uid + '" type="number" inputmode="decimal" step="any" data-f="vol" value="' + st.vol + '"></div><span class="u">mL</span>';
-    h += '<button class="smallbtn" data-act="reset">Reset</button></div>';
+    var uid = key.replace(/[^a-z0-9]/gi, '-'), d0 = infDefault(I), edited = st.amt !== d0.amt || st.vol !== d0.vol;
+    h += '<div class="syr" role="group" aria-labelledby="g-' + uid + '"><span class="lbl" id="g-' + uid + '">Syringe</span>';
+    h += '<input id="a-' + uid + '" type="number" inputmode="decimal" step="any" data-f="amt" aria-label="Drug amount, ' + esc(I.prep.u) + '" value="' + (st.amt != null ? st.amt : '') + '"><span class="u">' + esc(I.prep.u) + ' in</span>';
+    h += '<input id="v-' + uid + '" type="number" inputmode="decimal" step="any" data-f="vol" aria-label="Total volume, mL" value="' + st.vol + '"><span class="u">mL</span>';
+    h += '<button class="linkbtn rst' + (edited ? '' : ' hidden') + '" data-act="reset">Reset to standard</button></div>';
+    if(I.dil) h += '<div class="s dil">Diluent: ' + esc(I.dil) + '</div>';
     h += '<div data-out></div>';
-    h += '<div class="custom"><label>Dose <input type="number" inputmode="decimal" step="any" data-c="dose"> ' + esc(I.u) + '</label> → <output data-o="rate">–</output> mL/h</div>';
-    h += '<div class="custom"><label>Rate <input type="number" inputmode="decimal" step="any" data-c="rate"> mL/h</label> → <output data-o="dose">–</output> ' + esc(I.u) + '</div>';
+    h += '<div class="conv"><label>Dose <input type="number" inputmode="decimal" step="any" data-c="dose"> ' + esc(I.u) + '</label><span>→ <output data-o="rate">–</output> mL/h</span></div>';
+    h += '<div class="conv"><label>Rate <input type="number" inputmode="decimal" step="any" data-c="rate"> mL/h</label><span>→ <output data-o="dose">–</output> ' + esc(I.u) + '</span></div>';
   }
-  if(I.n) h += '<div class="nt" style="font-size:13px;margin-top:6px">' + esc(I.n) + '</div>';
+  if(I.n) h += '<div class="nt">' + esc(I.n) + '</div>';
   h += reviewHTML(key) + '</div>';
   return h;
 }
@@ -450,9 +455,9 @@ function infUpdate(box, I){
   var out = box.querySelector('[data-out]'); if(!out) return;
   var r = infCalc(I, st);
   if(!r){ out.innerHTML = '<div class="needwt">Enter a drug amount and volume.</div>'; return; }
-  var h = '<div class="rule">Concentration ' + fmt(r.conc) + ' ' + esc(I.prep.u) + '/mL · <b>1 mL/h = ' + fmt(r.per) + '</b> ' + esc(I.u) + '</div>';
+  var h = '<div class="rule"><b>1 mL/h = ' + fmt(r.per) + '</b> <span>' + esc(I.u) + '</span><span class="s"> · ' + fmt(r.conc) + ' ' + esc(I.prep.u) + '/mL</span></div>';
   if(I.prep.cmax && r.conc > I.prep.cmax * 1.0001) h += '<div class="ptwarn">Over ' + fmt(I.prep.cmax) + ' ' + esc(I.prep.u) + '/mL: this cannot be made up. Reduce the amount or raise the volume.</div>';
-  h += '<table><thead><tr><th>Dose (' + esc(I.u) + ')</th><th>Rate (mL/h)</th></tr></thead><tbody>';
+  h += '<table class="rates"><thead><tr><th scope="col">' + esc(I.u) + '</th><th scope="col">mL/h</th></tr></thead><tbody>';
   (I.s || I.d).forEach(function(d){ h += '<tr><td>' + fmt(d) + '</td><td class="n">' + fmt(d / r.per) + '</td></tr>'; });
   h += '</tbody></table>';
   out.innerHTML = h;
@@ -468,7 +473,11 @@ function wireInf(root){
     if(!I) return;
     box.addEventListener('input', function(e){
       var f = e.target.getAttribute('data-f');
-      if(f){ infState[key][f] = parseFloat(e.target.value); }
+      if(f){
+        infState[key][f] = parseFloat(e.target.value);
+        var d0 = infDefault(I), rb = box.querySelector('.rst');
+        if(rb) rb.classList.toggle('hidden', infState[key].amt === d0.amt && infState[key].vol === d0.vol);
+      }
       infUpdate(box, I);
     });
     box.addEventListener('click', function(e){
