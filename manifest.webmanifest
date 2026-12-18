@@ -1,6 +1,6 @@
 {
-  "name": "PICU Doses",
-  "short_name": "PICU Doses",
+  "name": "PICU Companion · PediaOS",
+  "short_name": "PICU Companion",
   "description": "Weight-based paediatric intensive care drug doses, infusions and resuscitation tables.",
   "start_url": "./",
   "scope": "./",

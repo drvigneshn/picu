@@ -1,4 +1,4 @@
-# PICU Doses — project context
+# PICU Companion (a PediaOS product) — project context
 
 Paediatric intensive care drug-dose web app (weight-based doses, infusions, resus sheet,
 reference tables, consultant review mode). Plain HTML/CSS/JS, no build step. Part of PediaOS
@@ -7,6 +7,8 @@ reference tables, consultant review mode). Plain HTML/CSS/JS, no build step. Par
 ## Files
 - `index.html` — app shell, CSS and JS (one IIFE).
 - `drugs.js` — the dataset (`window.DRUGS`, `window.CATS`). Field reference is in its header comment.
+- `about.html`, `disclaimer.html`, `privacy.html`, `terms.html` + shared `page.css` — text pages
+  (modelled on the cbc repo's about/privacy/terms). Keep their footer links in sync.
 - `sw.js` — service worker (offline). `manifest.webmanifest`, icons (`icon.svg` + PNGs).
 
 ## Data rules (important)

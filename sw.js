@@ -1,5 +1,5 @@
 const CACHE = 'picu-v0.1.0';
-const CORE = ['./', 'index.html', 'drugs.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
+const CORE = ['./', 'index.html', 'drugs.js', 'about.html', 'disclaimer.html', 'privacy.html', 'terms.html', 'page.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).catch(() => {})));

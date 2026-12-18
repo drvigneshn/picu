@@ -1,4 +1,4 @@
-/* PICU Doses — drug dataset.
+/* PICU Companion — drug dataset.
  *
  * Written for this app from standard paediatric references. It is NOT copied from any
  * published handbook. Every line is UNVERIFIED until a PICU consultant signs it off in

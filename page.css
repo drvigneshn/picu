@@ -1,0 +1,23 @@
+/* Shared style for PICU Companion's text pages (about, disclaimer, privacy, terms). */
+:root{ --bg:#eef1f6; --card:#fff; --line:#d3dae5; --red:#d92d3c; --amber:#94600a; --blue:#1668c4; --txt:#131a26; --dim:#5c6879; color-scheme:light; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#0b1220; --card:#141e33; --line:#26355a; --red:#ff6b78; --amber:#ffb020; --blue:#6cb6ff; --txt:#eef2fb; --dim:#97a7c7; color-scheme:dark; } }
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--txt); font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; padding:0 16px 56px}
+.wrap{max-width:660px; margin:0 auto}
+.back{display:inline-flex; align-items:center; min-height:44px; font-size:14px; font-weight:600; color:var(--blue); text-decoration:none}
+.back:hover{text-decoration:underline}
+header{padding:8px 0 4px}
+.brand{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--dim)}
+.brand svg{width:28px; height:28px}
+h1{font-size:24px; margin:14px 0 2px; letter-spacing:-.2px}
+.sub{font-size:13px; color:var(--dim)}
+h2{font-size:16px; margin:24px 0 6px}
+p,li{font-size:15px}
+p{margin:0 0 10px}
+ul{margin:0 0 10px; padding-left:20px} li{margin-bottom:6px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-top:14px}
+.warn{border-left:4px solid var(--amber); background:var(--card); border-radius:8px; padding:12px 14px; margin:14px 0; font-size:15px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.foot{font-size:13px; color:var(--dim); margin-top:28px; border-top:1px solid var(--line); padding-top:12px}
+.foot a{display:inline-block; padding:10px 6px 10px 0}

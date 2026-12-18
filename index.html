@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PICU Doses</title>
-<meta name="description" content="Weight-based paediatric intensive care drug doses, infusions and resuscitation tables. Offline, for clinicians.">
+<title>PICU Companion · a PediaOS product</title>
+<meta name="description" content="PICU Companion, a PediaOS product: weight-based paediatric intensive care drug doses, infusions and resuscitation tables for clinicians. Works offline.">
 <meta name="theme-color" content="#1668c4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -167,6 +167,9 @@
 
   footer{font-size:12px; color:var(--dim); padding:20px 14px 40px; text-align:center; max-width:800px; margin:0 auto}
   footer a{color:var(--blue)}
+  .flinks{display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin-bottom:8px; font-size:14px}
+  .flinks a{display:inline-flex; align-items:center; min-height:44px}
+  .apphead h1 small a{color:inherit}
   @media print{ .apphead,.tabs,.chips,.search,.list,footer,.pt .estbtn,.pt .clrbtn{display:none !important} }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
   button:active{transform:scale(.97)}
@@ -177,7 +180,7 @@
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="box">
-    <h2 id="gateT">Before you use PICU Doses</h2>
+    <h2 id="gateT">Before you use PICU Companion</h2>
     <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.1.0</b>.</p>
     <ul>
       <li><b>Pilot dataset: every dose is awaiting PICU consultant review.</b> Check each dose against your local formulary or a second reference before giving it.</li>
@@ -186,13 +189,14 @@
       <li>The weight is not saved. Re-enter it for every patient.</li>
       <li>It does not replace clinical judgement. The prescriber is responsible for every dose given.</li>
     </ul>
+    <p style="font-size:13px;margin:4px 0 0">Read the full <a href="disclaimer.html">medical disclaimer</a>, <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>.</p>
     <div class="btnrow"><button class="pbtn" id="gateOk">I understand</button></div>
   </div>
 </div>
 
 <header class="apphead">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
-  <h1>PICU Doses <span class="vbadge">v0.1.0</span><small>Paediatric critical care drug doses</small></h1>
+  <h1>PICU Companion <span class="vbadge">v0.1.0</span><small>a <a href="https://pediaos.com">PediaOS</a> product</small></h1>
   <span class="hsp"></span>
   <button class="hbtn" id="bReview" title="Review mode">Review: off</button>
   <button class="hbtn" id="bTheme">Theme: Auto</button>
@@ -241,8 +245,9 @@
 </main>
 
 <footer>
-  PICU Doses <span class="ver-txt">v0.1.0</span> · pilot dataset awaiting consultant review · not a substitute for clinical judgement or your local formulary.<br>
-  Doses written independently from standard paediatric references. Created by Dr Vignesh N · part of <a href="https://cbc.pediaos.com">PediaOS</a>.
+  <nav class="flinks" aria-label="About and legal"><a href="about.html">About</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://pediaos.com">PediaOS</a></nav>
+  PICU Companion <span class="ver-txt">v0.1.0</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
+  Pilot dataset awaiting consultant review. Not a substitute for clinical judgement or your local formulary.
 </footer>
 
 <script src="drugs.js"></script>
@@ -662,12 +667,12 @@ function renderReview(){
   $('rvBy').addEventListener('input', function(e){ RV.by = e.target.value; saveRV(); });
   $('rvToggle').addEventListener('click', function(){ setReview(!reviewOn); });
   $('rvExport').addEventListener('click', function(){
-    var blob = new Blob([JSON.stringify({ app:'PICU Doses', version:VERSION, exported:new Date().toISOString(), reviewer:RV.by, items:RV.items }, null, 2)], { type:'application/json' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'picu-doses-review-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+    var blob = new Blob([JSON.stringify({ app:'PICU Companion', version:VERSION, exported:new Date().toISOString(), reviewer:RV.by, items:RV.items }, null, 2)], { type:'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'picu-companion-review-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
   });
   $('rvCopy').addEventListener('click', function(){
-    var t = 'PICU Doses ' + VERSION + ' review by ' + (RV.by || '(name)') + '\n\n';
+    var t = 'PICU Companion ' + VERSION + ' review by ' + (RV.by || '(name)') + '\n\n';
     lines.forEach(function(k){ var d = BYID[k.split('#')[0]], L = lineOf(k); t += '• ' + (d ? d.n : k) + ': ' + (L ? L.i : '') + '\n  → ' + (RV.items[k].n || '(no note)') + '\n'; });
     t += '\nReviewed ' + (ok + chg) + ' of ' + tot + ' lines; ' + ok + ' correct, ' + chg + ' need change.';
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ $('rvCopy').textContent = 'Copied'; }, function(){ prompt('Copy this text:', t); });

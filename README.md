@@ -1,4 +1,4 @@
-# PICU Doses
+# PICU Companion
 
 Weight-based paediatric intensive care drug doses for clinicians: 125 drugs, bolus doses with
 volumes and maximum caps, infusion calculator (editable dilution → mL/h tables), a weight-specific
