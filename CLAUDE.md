@@ -31,7 +31,10 @@ Small change → patch; new feature → minor. The disclaimer gate re-shows once
 `sw.js` must only delete its own `picu-` caches.
 
 ## Deploying
-GitHub Pages from `main`, root. Commit and push to `main`.
+- **Live at:** https://picu.pediaos.com (GitHub Pages from `main`, root).
+- `CNAME` holds `picu.pediaos.com`; DNS is a CNAME at Hostinger (`picu` → `drvigneshn.github.io`).
+  `.nojekyll` makes Pages serve files as-is.
+- Commit and push to `main`. Always `git fetch` first; never clobber newer work.
 
 ## Attribution on commits
 End commit messages with the Co-Authored-By line given by the session. Don't open PRs unless asked.
