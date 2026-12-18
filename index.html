@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PICU Doses</title>
+<meta name="description" content="Weight-based paediatric intensive care drug doses, infusions and resuscitation tables. Offline, for clinicians.">
+<meta name="theme-color" content="#1668c4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#eef1f6; --card:#fff; --card2:#f3f5f9; --line:#d3dae5;
+    --red:#d92d3c; --amber:#94600a; --green:#12855f; --blue:#1668c4; --violet:#6d28d9;
+    --txt:#131a26; --dim:#5c6879;
+    --on-blue:#fff; --on-green:#fff; --red-fill:#d92d3c; --on-red:#fff;
+    --amber-bg:#fff4e0; --blue-bg:#e8f1fc; --green-bg:#e6f5ef; --red-bg:#fdecee;
+    --r-sm:8px; --r-md:12px; --r-lg:16px;
+    color-scheme: light;
+  }
+  body.dark{
+    --bg:#0b1220; --card:#141e33; --card2:#1b2745; --line:#26355a;
+    --red:#ff6b78; --amber:#ffb020; --green:#2ed573; --blue:#6cb6ff; --violet:#a99bff;
+    --txt:#eef2fb; --dim:#97a7c7;
+    --on-blue:#04162e; --on-green:#04240f;
+    --amber-bg:#2e2410; --blue-bg:#13284a; --green-bg:#0f2d22; --red-bg:#3a1520;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--txt);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+  button,input,select,textarea{font:inherit; color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none !important}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+
+  /* header */
+  .apphead{display:flex; align-items:center; gap:10px; padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top));
+    background:var(--card); border-bottom:1px solid var(--line)}
+  .logo{width:32px; height:32px; flex:none}
+  .apphead h1{font-size:18px; margin:0; letter-spacing:.2px}
+  .apphead h1 small{display:block; font-size:12px; color:var(--dim); font-weight:500}
+  .vbadge{font-size:11px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 7px; margin-left:4px; vertical-align:middle}
+  .hsp{flex:1}
+  .hbtn{min-height:44px; min-width:44px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card2); font-size:13px}
+  .hbtn.on{border-color:var(--violet); color:var(--violet)}
+
+  /* patient bar */
+  .pt{position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1px solid var(--line); padding:8px 14px 10px}
+  .ptrow{display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end}
+  .fld{display:flex; flex-direction:column; gap:2px}
+  .fld label{font-size:12px; color:var(--dim)}
+  .fld input{height:44px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--bg); padding:0 10px; width:90px}
+  .fld.wt input{width:110px; font-size:20px; font-weight:700; border-color:var(--blue)}
+  .fld.wt input:placeholder-shown{border-color:var(--red)}
+  .estbtn{height:44px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card2); font-size:13px}
+  .clrbtn{height:44px; padding:0 12px; border:1px solid var(--red); color:var(--red); border-radius:var(--r-sm); background:transparent; font-size:13px}
+  .ptsum{font-size:13px; color:var(--dim); margin-top:6px}
+  .ptsum b{color:var(--txt)}
+  @media (max-width:699px){
+    .pt{position:static; padding:8px 12px}
+    .ptrow{gap:6px}
+    .fld input{width:66px}
+    .fld.wt input{width:96px}
+    .fld.ht input{width:78px}
+    .estbtn,.clrbtn{padding:0 10px}
+    .apphead h1 small{display:none}
+  }
+  .ptwarn{margin-top:6px; font-size:13px; color:var(--amber); background:var(--amber-bg); border-radius:var(--r-sm); padding:6px 10px}
+
+  /* tabs */
+  .tabs{display:flex; gap:4px; padding:8px 14px 0; overflow-x:auto; background:var(--bg)}
+  .tab{min-height:44px; padding:0 14px; border:1px solid var(--line); border-bottom:none; border-radius:var(--r-sm) var(--r-sm) 0 0; background:var(--card2); color:var(--dim); white-space:nowrap; font-size:14px}
+  .tab.on{background:var(--card); color:var(--txt); font-weight:600}
+  main{background:var(--card); border-top:1px solid var(--line); min-height:60vh}
+  .pane{padding:14px; max-width:1200px; margin:0 auto}
+
+  /* drugs */
+  .search{width:100%; height:48px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--bg); padding:0 14px; font-size:16px}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0}
+  .chip{min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:var(--card2); font-size:13px}
+  .chip.on{background:var(--blue); border-color:var(--blue); color:var(--on-blue)}
+  .split{display:grid; grid-template-columns:1fr; gap:14px}
+  @media (min-width:900px){ .split{grid-template-columns:minmax(260px,340px) 1fr} .list{max-height:calc(100vh - 260px); overflow:auto; position:sticky; top:150px} }
+  .list{display:flex; flex-direction:column; gap:4px}
+  .back{display:none}
+  @media (max-width:899px){
+    body.detail-open #p-drugs .search, body.detail-open #cats, body.detail-open #listWrap{display:none}
+    body:not(.detail-open) #detail{display:none}
+    body.detail-open .back{display:inline-flex; align-items:center; margin-bottom:10px}
+  }
+  .forwt{font-size:14px; font-weight:600; color:var(--blue); margin:2px 0 4px}
+  .li{display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); text-align:left; width:100%}
+  .li.on{border-color:var(--blue); background:var(--blue-bg)}
+  .li .nm{font-weight:600}
+  .li .ak{font-size:12px; color:var(--dim)}
+  .li .rv{margin-left:auto; font-size:11px; color:var(--dim); white-space:nowrap}
+  .li .rv.done{color:var(--green)}
+  .count{font-size:12px; color:var(--dim); margin:4px 2px}
+
+  .card{border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); padding:14px; margin-bottom:12px}
+  .dh{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
+  .dh h2{margin:0; font-size:22px}
+  .dh .ak{color:var(--dim); font-size:14px}
+  .form{font-size:13px; color:var(--dim); margin:4px 0 8px}
+  .unv{display:inline-block; font-size:12px; color:var(--amber); background:var(--amber-bg); border-radius:999px; padding:2px 10px; margin:4px 0}
+  .ver{display:inline-block; font-size:12px; color:var(--green); background:var(--green-bg); border-radius:999px; padding:2px 10px; margin:4px 0}
+  h3{font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--dim); margin:16px 0 6px}
+  .dose{border-top:1px solid var(--line); padding:10px 0}
+  .dose:first-of-type{border-top:none}
+  .dose .ind{font-weight:600; font-size:15px}
+  .dose .rt{font-size:13px; color:var(--dim)}
+  .dose .val{font-size:24px; font-weight:700; color:var(--red); margin:2px 0; font-variant-numeric:tabular-nums}
+  .dose .val small{font-size:15px; font-weight:600}
+  .dose .vol{font-size:15px; font-weight:600}
+  .dose .s{font-size:12px; color:var(--dim)}
+  .dose .cap{display:inline-block; font-size:12px; font-weight:600; color:var(--amber); background:var(--amber-bg); border-radius:999px; padding:1px 8px; margin-left:6px; vertical-align:middle}
+  .dose .nt{font-size:13px; margin-top:4px}
+  .bands{display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:4px 0; font-size:15px}
+  .bands .m{font-weight:700; color:var(--red)}
+  .bands .x{color:var(--dim)}
+  .note{font-size:13px; background:var(--card2); border-radius:var(--r-sm); padding:8px 10px; margin-top:8px}
+  .needwt{font-size:13px; color:var(--blue)}
+
+  /* infusion */
+  .inf{border:1px solid var(--line); border-radius:var(--r-md); padding:12px; margin:8px 0; background:var(--card2)}
+  .inf .ind{font-weight:600}
+  .inf .rng{font-size:13px; color:var(--dim)}
+  .prep{display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin:8px 0}
+  .prep input{height:44px; width:100px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:0 8px}
+  .prep .u{font-size:13px; color:var(--dim); padding-bottom:12px}
+  .rule{font-size:15px; margin:6px 0}
+  .rule b{color:var(--red); font-size:18px}
+  table{border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top}
+  th{font-size:12px; color:var(--dim); font-weight:600}
+  td.n{font-weight:700}
+  .custom{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; font-size:14px}
+  .custom input{height:44px; width:90px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:0 8px}
+  .custom output{font-weight:700; color:var(--red)}
+  .smallbtn{min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); font-size:13px}
+
+  /* review */
+  .rvbar{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center}
+  .rvb{min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); font-size:13px}
+  .rvb.ok.on{background:var(--green); border-color:var(--green); color:var(--on-green)}
+  .rvb.chg.on{background:var(--red-fill); border-color:var(--red-fill); color:var(--on-red)}
+  .rvnote{width:100%; min-height:60px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); padding:8px; margin-top:6px}
+  .prog{height:10px; background:var(--card2); border-radius:999px; overflow:hidden; border:1px solid var(--line)}
+  .prog i{display:block; height:100%; background:var(--green)}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+  .pbtn{min-height:44px; padding:0 16px; border:1px solid var(--blue); border-radius:var(--r-sm); background:var(--blue); color:var(--on-blue); font-weight:600}
+  .obtn{min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card)}
+  .dbtn{min-height:44px; padding:0 16px; border:1px solid var(--red); border-radius:var(--r-sm); background:transparent; color:var(--red)}
+  .txt{width:100%; height:44px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--bg); padding:0 10px; max-width:360px}
+
+  /* gate */
+  .gate{position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px}
+  .gate .box{background:var(--card); border-radius:var(--r-lg); max-width:560px; width:100%; padding:20px; max-height:90vh; overflow:auto}
+  .gate h2{margin:0 0 8px; font-size:20px}
+  .gate ul{padding-left:18px; margin:8px 0}
+  .gate li{margin:4px 0; font-size:14px}
+
+  footer{font-size:12px; color:var(--dim); padding:20px 14px 40px; text-align:center; max-width:800px; margin:0 auto}
+  footer a{color:var(--blue)}
+  @media print{ .apphead,.tabs,.chips,.search,.list,footer,.pt .estbtn,.pt .clrbtn{display:none !important} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+  button:active{transform:scale(.97)}
+  :focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
+  <div class="box">
+    <h2 id="gateT">Before you use PICU Doses</h2>
+    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.1.0</b>.</p>
+    <ul>
+      <li><b>Pilot dataset: every dose is awaiting PICU consultant review.</b> Check each dose against your local formulary or a second reference before giving it.</li>
+      <li>Doses are for children older than 1 month unless stated. Neonatal doses differ.</li>
+      <li>Calculated doses are capped at the stated maximum. Check renal and hepatic function, interactions and local protocols.</li>
+      <li>The weight is not saved. Re-enter it for every patient.</li>
+      <li>It does not replace clinical judgement. The prescriber is responsible for every dose given.</li>
+    </ul>
+    <div class="btnrow"><button class="pbtn" id="gateOk">I understand</button></div>
+  </div>
+</div>
+
+<header class="apphead">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
+  <h1>PICU Doses <span class="vbadge">v0.1.0</span><small>Paediatric critical care drug doses</small></h1>
+  <span class="hsp"></span>
+  <button class="hbtn" id="bReview" title="Review mode">Review: off</button>
+  <button class="hbtn" id="bTheme">Theme: Auto</button>
+</header>
+
+<section class="pt" aria-label="Patient">
+  <div class="ptrow">
+    <div class="fld wt"><label for="wt">Weight (kg)</label><input id="wt" type="number" inputmode="decimal" min="0.3" max="200" step="0.1" placeholder="kg"></div>
+    <div class="fld"><label for="ageY">Age (years)</label><input id="ageY" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="y"></div>
+    <div class="fld"><label for="ageM">+ months</label><input id="ageM" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="mo"></div>
+    <div class="fld ht"><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="decimal" min="30" max="220" step="1" placeholder="opt."></div>
+    <button class="estbtn" id="bEst" type="button">Weight from age</button>
+    <button class="clrbtn" id="bClr" type="button">New patient</button>
+  </div>
+  <div class="ptsum" id="ptSum" aria-live="polite"></div>
+  <div class="ptwarn hidden" id="ptWarn" role="alert"></div>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab on" role="tab" data-tab="drugs">Drugs</button>
+  <button class="tab" role="tab" data-tab="inf">Infusions</button>
+  <button class="tab" role="tab" data-tab="resus">Resus</button>
+  <button class="tab" role="tab" data-tab="ref">Reference</button>
+  <button class="tab" role="tab" data-tab="review">Review</button>
+</nav>
+
+<main>
+  <section class="pane" id="p-drugs" role="tabpanel">
+    <input class="search" id="q" type="search" placeholder="Search drugs (generic or other name)…" autocomplete="off" aria-label="Search drugs">
+    <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+    <div class="split">
+      <div id="listWrap"><div class="count" id="cnt"></div><div class="list" id="list"></div></div>
+      <div id="detail"><div class="card"><p style="margin:0;color:var(--dim)">Enter the weight, then pick a drug. Doses are worked out for this child, capped at the maximum, with the volume where the strength is known.</p></div></div>
+    </div>
+  </section>
+
+  <section class="pane hidden" id="p-inf" role="tabpanel">
+    <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Every infusion in the dataset. The default dilution is a weight-based "rule": edit the amount or volume to match your unit's standard concentration, and the rates recalculate.</p>
+    <input class="search" id="qi" type="search" placeholder="Filter infusions…" autocomplete="off" aria-label="Filter infusions">
+    <div id="infList" style="margin-top:10px"></div>
+  </section>
+
+  <section class="pane hidden" id="p-resus" role="tabpanel"><div id="resus"></div></section>
+  <section class="pane hidden" id="p-ref" role="tabpanel"><div id="ref"></div></section>
+  <section class="pane hidden" id="p-review" role="tabpanel"><div id="review"></div></section>
+</main>
+
+<footer>
+  PICU Doses <span class="ver-txt">v0.1.0</span> · pilot dataset awaiting consultant review · not a substitute for clinical judgement or your local formulary.<br>
+  Doses written independently from standard paediatric references. Created by Dr Vignesh N · part of <a href="https://cbc.pediaos.com">PediaOS</a>.
+</footer>
+
+<script src="drugs.js"></script>
+<script>
+(function(){
+'use strict';
+var VERSION = 'v0.1.0';
+var $ = function(id){ return document.getElementById(id); };
+var DRUGS = window.DRUGS, CATS = window.CATS;
+var BYID = {}; DRUGS.forEach(function(d){ BYID[d.id] = d; });
+DRUGS.sort(function(a,b){ return a.n.localeCompare(b.n); });
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+
+/* ---------- numbers ---------- */
+function fmt(x){
+  if(x == null || !isFinite(x)) return '–';
+  var a = Math.abs(x), s;
+  if(a === 0) s = '0';
+  else if(a >= 100) s = String(Math.round(x));
+  else if(a >= 10) s = x.toFixed(1);
+  else if(a >= 1) s = x.toFixed(2);
+  else s = x.toPrecision(2);
+  if(s.indexOf('.') >= 0 && s.indexOf('e') < 0) s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function fmtR(v){ return v.length > 1 && fmt(v[0]) !== fmt(v[1]) ? fmt(v[0]) + '–' + fmt(v[1]) : fmt(v[0]); }
+function arr(d){ return Array.isArray(d) ? d : [d]; }
+function uDisp(u){ return String(u).replace('/m2','/m²'); }
+
+/* ---------- patient ---------- */
+var P = { wt:null, age:null, ht:null };   // age in years (decimal); nothing persisted on purpose
+function estWt(age){
+  if(age == null) return null;
+  if(age < 1) return 0.5 * (age * 12) + 4;
+  if(age <= 5) return 2 * age + 8;
+  if(age <= 12) return 3 * age + 7;
+  return null;
+}
+function bsa(){
+  if(!P.wt) return null;
+  if(P.ht) return { v: Math.sqrt(P.ht * P.wt / 3600), est:false };
+  return { v: (4 * P.wt + 7) / (P.wt + 90), est:true };
+}
+function readPt(){
+  var w = parseFloat($('wt').value), y = parseFloat($('ageY').value), m = parseFloat($('ageM').value), h = parseFloat($('ht').value);
+  P.wt = (w >= 0.3 && w <= 200) ? w : null;
+  P.age = (isNaN(y) && isNaN(m)) ? null : (isNaN(y) ? 0 : y) + (isNaN(m) ? 0 : m) / 12;
+  P.ht = (h >= 30 && h <= 220) ? h : null;
+  var s = [];
+  if(P.wt){
+    s.push('Weight <b>' + fmt(P.wt) + ' kg</b>');
+    var b = bsa(); s.push('BSA <b>' + b.v.toFixed(2) + ' m²</b>' + (b.est ? ' (estimated from weight; add height for Mosteller)' : ' (Mosteller)'));
+  } else s.push('<b style="color:var(--red)">Enter a weight</b> to calculate doses');
+  if(P.age != null) s.push('Age <b>' + ageTxt(P.age) + '</b>');
+  $('ptSum').innerHTML = s.join(' · ');
+  var warn = '';
+  if($('wt').value && !P.wt) warn = 'Weight must be between 0.3 and 200 kg.';
+  else if(P.wt && P.age != null){
+    var e = estWt(P.age);
+    if(e && (P.wt > e * 1.8 || P.wt < e * 0.55)) warn = 'Check the weight: ' + fmt(P.wt) + ' kg is far from the expected ~' + fmt(e) + ' kg for ' + ageTxt(P.age) + '. A unit or decimal error?';
+  }
+  if(P.wt && P.wt > 40) warn = (warn ? warn + ' ' : '') + 'Over 40 kg: doses are capped at the adult maximum. Use ideal or adjusted weight in obesity where appropriate.';
+  $('ptWarn').textContent = warn; $('ptWarn').classList.toggle('hidden', !warn);
+  renderAll();
+}
+function ageTxt(a){
+  if(a < 1) return Math.round(a * 12) + ' mo';
+  var y = Math.floor(a), m = Math.round((a - y) * 12);
+  return y + ' y' + (m ? ' ' + m + ' mo' : '');
+}
+
+/* ---------- dose lines ---------- */
+function perBasis(u){
+  if(/\/kg$/.test(u)) return { base:u.slice(0,-3), by:'kg' };
+  if(/\/m2$/.test(u)) return { base:u.slice(0,-3), by:'m2' };
+  return { base:u, by:null };
+}
+function bandLabel(r, by){
+  if(r[3]) return r[3];
+  var f = by === 'age' ? function(x){ return x < 1 ? Math.round(x * 12) + ' mo' : fmt(x) + ' y'; } : function(x){ return fmt(x) + ' kg'; };
+  if(r[0] <= 0) return '< ' + f(r[1]);
+  if(r[1] >= 999) return '≥ ' + f(r[0]);
+  return f(r[0]) + ' to < ' + f(r[1]);
+}
+function lineHTML(L, key){
+  var h = '<div class="dose" data-key="' + key + '"><div class="ind">' + esc(L.i) + '</div>';
+  h += '<div class="rt">' + esc(L.r || '') + (L.f ? ' · ' + esc(L.f) : '') + '</div>';
+  if(L.t){
+    h += '<div class="val"><small>' + esc(L.t) + '</small></div>';
+  } else if(L.by){
+    var cur = L.by === 'age' ? P.age : P.wt;
+    h += '<div class="bands">';
+    L.rows.forEach(function(r){
+      var m = cur != null && cur >= r[0] && cur < r[1];
+      h += '<span class="' + (m ? 'm' : 'x') + '">' + esc(bandLabel(r, L.by)) + '</span><span class="' + (m ? 'm' : '') + '">' + esc(r[2]) + (m ? ' ◀' : '') + '</span>';
+    });
+    h += '</div>';
+    if(cur == null) h += '<div class="needwt">Enter ' + (L.by === 'age' ? 'age' : 'weight') + ' to highlight the band.</div>';
+  } else {
+    var b = perBasis(L.u), d = arr(L.d), mult = null;
+    if(b.by === 'kg' && P.wt) mult = P.wt;
+    if(b.by === 'm2' && P.wt){ var s = bsa(); mult = s.v; }
+    var sub = fmtR(d) + ' ' + uDisp(L.u);
+    if(L.mx != null) sub += ' · max ' + fmt(L.mx) + ' ' + b.base;
+    if(!b.by){
+      h += '<div class="val">' + fmtR(d) + ' <small>' + esc(b.base) + '</small></div>';
+      if(L.c) h += '<div class="vol">= ' + fmtR(d.map(function(x){ return x / L.c; })) + ' mL</div>';
+    } else if(mult){
+      var v = d.map(function(x){ return x * mult; }), capped = false;
+      if(L.mx != null) v = v.map(function(x){ if(x > L.mx * 1.0001){ capped = true; return L.mx; } return x; });
+      h += '<div class="val">' + fmtR(v) + ' <small>' + esc(b.base) + '</small>' + (capped ? '<span class="cap">capped at max</span>' : '') + '</div>';
+      if(L.c) h += '<div class="vol">= ' + fmtR(v.map(function(x){ return x / L.c; })) + ' mL <span class="s">of ' + esc(L.cl || (fmt(L.c) + ' ' + b.base + '/mL')) + '</span></div>';
+      else if(L.cl) h += '<div class="s">Strength: ' + esc(L.cl) + '</div>';
+    } else {
+      h += '<div class="val">' + fmtR(d) + ' <small>' + esc(uDisp(L.u)) + '</small></div>';
+      h += '<div class="needwt">Enter weight' + (b.by === 'm2' ? ' (and ideally height)' : '') + ' to calculate.</div>';
+      sub = L.mx != null ? 'max ' + fmt(L.mx) + ' ' + b.base : '';
+    }
+    if(sub && mult) h += '<div class="s">' + esc(sub) + (b.by === 'm2' ? ' · BSA ' + mult.toFixed(2) + ' m²' : '') + '</div>';
+    else if(sub) h += '<div class="s">' + esc(sub) + '</div>';
+  }
+  if(L.n) h += '<div class="nt">' + esc(L.n) + '</div>';
+  h += reviewHTML(key) + '</div>';
+  return h;
+}
+
+/* ---------- infusions ---------- */
+var UNIT = { g:['m',1e6], mg:['m',1e3], mcg:['m',1], ng:['m',1e-3], units:['u',1], milliunits:['u',1e-3], mmol:['n',1], mL:['v',1] };
+var infState = {};   // key -> {amt, vol}
+function infDefault(I){
+  if(I.prep.conc) return { amt: I.prep.conc * I.prep.vol, vol: I.prep.vol };
+  return { amt: P.wt ? +fmt(I.prep.kg * P.wt) : null, vol: I.prep.vol };
+}
+function infHTML(I, key){
+  var m = I.u.match(/^(.+)\/kg\/(min|h)$/);
+  var h = '<div class="inf" data-key="' + key + '"><div class="ind">' + esc(I.i) + '</div>';
+  h += '<div class="rng">Range ' + fmtR(I.d) + ' ' + esc(I.u) + ' · diluent: ' + esc(I.dil || '—') + '</div>';
+  var rule = I.prep.kg ? fmt(I.prep.kg) + ' ' + I.prep.u + '/kg in ' + I.prep.vol + ' mL' : fmt(I.prep.conc) + ' ' + I.prep.u + '/mL';
+  var one = null;
+  if(m && UNIT[m[1]] && UNIT[I.prep.u] && UNIT[m[1]][0] === UNIT[I.prep.u][0]){
+    var fac = UNIT[I.prep.u][1] / UNIT[m[1]][1];
+    if(I.prep.kg) one = I.prep.kg * fac / I.prep.vol / (m[2] === 'min' ? 60 : 1);
+  }
+  h += '<div class="s" style="font-size:13px;color:var(--dim)">Default: ' + esc(rule) + (one ? ' → 1 mL/h = ' + fmt(one) + ' ' + esc(I.u) : '') + '</div>';
+  if(!P.wt){
+    h += '<div class="needwt" style="margin-top:6px">Enter weight to make up the syringe and see rates.</div>';
+  } else {
+    var st = infState[key] || (infState[key] = infDefault(I));
+    h += '<div class="prep"><div class="fld"><label>Drug amount</label><input type="number" inputmode="decimal" step="any" data-f="amt" value="' + (st.amt != null ? st.amt : '') + '"></div><span class="u">' + esc(I.prep.u) + ' in</span>';
+    h += '<div class="fld"><label>Total volume</label><input type="number" inputmode="decimal" step="any" data-f="vol" value="' + st.vol + '"></div><span class="u">mL</span>';
+    h += '<button class="smallbtn" data-act="reset">Reset</button></div>';
+    h += '<div data-out></div>';
+    h += '<div class="custom"><label>Dose <input type="number" inputmode="decimal" step="any" data-c="dose"> ' + esc(I.u) + '</label> → <output data-o="rate">–</output> mL/h</div>';
+    h += '<div class="custom"><label>Rate <input type="number" inputmode="decimal" step="any" data-c="rate"> mL/h</label> → <output data-o="dose">–</output> ' + esc(I.u) + '</div>';
+  }
+  if(I.n) h += '<div class="nt" style="font-size:13px;margin-top:6px">' + esc(I.n) + '</div>';
+  h += reviewHTML(key) + '</div>';
+  return h;
+}
+function infCalc(I, st){
+  var m = I.u.match(/^(.+)\/kg\/(min|h)$/);
+  if(!m || !UNIT[m[1]] || !UNIT[I.prep.u] || UNIT[m[1]][0] !== UNIT[I.prep.u][0]) return null;
+  if(!(st.amt > 0) || !(st.vol > 0) || !P.wt) return null;
+  var conc = st.amt / st.vol;                               // prep unit per mL
+  var concDose = conc * UNIT[I.prep.u][1] / UNIT[m[1]][1];  // dose mass unit per mL
+  var per = concDose / P.wt / (m[2] === 'min' ? 60 : 1);    // dose units/kg/time delivered by 1 mL/h
+  return { conc:conc, per:per };
+}
+function infUpdate(box, I){
+  var key = box.getAttribute('data-key'), st = infState[key]; if(!st) return;
+  var out = box.querySelector('[data-out]'); if(!out) return;
+  var r = infCalc(I, st);
+  if(!r){ out.innerHTML = '<div class="needwt">Enter a drug amount and volume.</div>'; return; }
+  var h = '<div class="rule">Concentration ' + fmt(r.conc) + ' ' + esc(I.prep.u) + '/mL · <b>1 mL/h = ' + fmt(r.per) + '</b> ' + esc(I.u) + '</div>';
+  if(I.prep.cmax && r.conc > I.prep.cmax * 1.0001) h += '<div class="ptwarn">Over ' + fmt(I.prep.cmax) + ' ' + esc(I.prep.u) + '/mL: this cannot be made up. Reduce the amount or raise the volume.</div>';
+  h += '<table><thead><tr><th>Dose (' + esc(I.u) + ')</th><th>Rate (mL/h)</th></tr></thead><tbody>';
+  (I.s || I.d).forEach(function(d){ h += '<tr><td>' + fmt(d) + '</td><td class="n">' + fmt(d / r.per) + '</td></tr>'; });
+  h += '</tbody></table>';
+  out.innerHTML = h;
+  var dI = box.querySelector('[data-c="dose"]'), rI = box.querySelector('[data-c="rate"]');
+  box.querySelector('[data-o="rate"]').textContent = dI.value ? fmt(parseFloat(dI.value) / r.per) : '–';
+  box.querySelector('[data-o="dose"]').textContent = rI.value ? fmt(parseFloat(rI.value) * r.per) : '–';
+  var hi = Math.max.apply(null, I.d), dv = parseFloat(dI.value);
+  box.querySelector('[data-o="rate"]').style.color = dv > hi * 1.0001 ? 'var(--amber)' : '';
+}
+function wireInf(root){
+  root.querySelectorAll('.inf').forEach(function(box){
+    var key = box.getAttribute('data-key'), I = infByKey(key);
+    if(!I) return;
+    box.addEventListener('input', function(e){
+      var f = e.target.getAttribute('data-f');
+      if(f){ infState[key][f] = parseFloat(e.target.value); }
+      infUpdate(box, I);
+    });
+    box.addEventListener('click', function(e){
+      if(e.target.getAttribute('data-act') === 'reset'){ infState[key] = infDefault(I); renderAll(); }
+    });
+    infUpdate(box, I);
+  });
+}
+function infByKey(key){
+  var p = key.split('#'), d = BYID[p[0]]; if(!d) return null;
+  var m = p[1].match(/^i(\d+)$/); return m && d.inf ? d.inf[+m[1]] : null;
+}
+
+/* ---------- review mode ---------- */
+var RV_KEY = 'picuReview_v1';
+var RV = (function(){ try{ return JSON.parse(store(RV_KEY)) || { by:'', items:{} }; }catch(e){ return { by:'', items:{} }; } })();
+var reviewOn = store('picuReviewOn') === '1';
+function saveRV(){ store(RV_KEY, JSON.stringify(RV)); }
+function allKeys(d){
+  var k = [];
+  (d.doses || []).forEach(function(_, i){ k.push(d.id + '#d' + i); });
+  (d.inf || []).forEach(function(_, i){ k.push(d.id + '#i' + i); });
+  return k;
+}
+function drugRV(d){
+  var k = allKeys(d), ok = 0, chg = 0;
+  k.forEach(function(x){ var r = RV.items[x]; if(r && r.s === 'ok') ok++; if(r && r.s === 'chg') chg++; });
+  return { total:k.length, ok:ok, chg:chg };
+}
+function reviewHTML(key){
+  if(!reviewOn) return '';
+  var r = RV.items[key] || {};
+  return '<div class="rvbar" data-rk="' + key + '"><button class="rvb ok' + (r.s === 'ok' ? ' on' : '') + '" data-s="ok">✓ Correct</button>' +
+    '<button class="rvb chg' + (r.s === 'chg' ? ' on' : '') + '" data-s="chg">✎ Needs change</button>' +
+    (r.at ? '<span class="s" style="font-size:12px;color:var(--dim)">' + esc(r.by || '') + ' ' + esc(r.at.slice(0,10)) + '</span>' : '') +
+    '<textarea class="rvnote' + (r.s === 'chg' || r.n ? '' : ' hidden') + '" placeholder="What should it say? (dose, max, interval, note)">' + esc(r.n || '') + '</textarea></div>';
+}
+function wireReview(root){
+  root.querySelectorAll('.rvbar').forEach(function(bar){
+    var key = bar.getAttribute('data-rk');
+    bar.addEventListener('click', function(e){
+      var s = e.target.getAttribute('data-s'); if(!s) return;
+      var r = RV.items[key] || {};
+      r.s = r.s === s ? null : s; r.by = RV.by; r.at = new Date().toISOString();
+      if(!r.s && !r.n) delete RV.items[key]; else RV.items[key] = r;
+      saveRV();
+      bar.querySelector('.ok').classList.toggle('on', r.s === 'ok');
+      bar.querySelector('.chg').classList.toggle('on', r.s === 'chg');
+      bar.querySelector('.rvnote').classList.toggle('hidden', !(r.s === 'chg' || r.n));
+      if(r.s === 'chg') bar.querySelector('.rvnote').focus();
+      renderList();
+    });
+    bar.querySelector('.rvnote').addEventListener('input', function(e){
+      var r = RV.items[key] || { s:'chg' }; r.n = e.target.value; r.by = RV.by; r.at = new Date().toISOString();
+      RV.items[key] = r; saveRV();
+    });
+  });
+}
+
+/* ---------- drugs tab ---------- */
+var sel = null, cat = null;
+function matches(d, q){
+  if(cat && d.cat.indexOf(cat) < 0) return false;
+  if(!q) return true;
+  q = q.toLowerCase();
+  return (d.n + ' ' + (d.aka || '')).toLowerCase().indexOf(q) >= 0 ||
+    (d.doses || []).concat(d.inf || []).some(function(L){ return (L.i || '').toLowerCase().indexOf(q) >= 0; });
+}
+function renderCats(){
+  var h = '<button class="chip' + (cat ? '' : ' on') + '" data-c="">All</button>';
+  Object.keys(CATS).forEach(function(k){ h += '<button class="chip' + (cat === k ? ' on' : '') + '" data-c="' + k + '">' + esc(CATS[k]) + '</button>'; });
+  $('cats').innerHTML = h;
+}
+function renderList(){
+  var q = $('q').value.trim(), h = '', n = 0;
+  DRUGS.forEach(function(d){
+    if(!matches(d, q)) return; n++;
+    var rv = reviewOn ? drugRV(d) : null;
+    h += '<button class="li' + (sel === d.id ? ' on' : '') + '" data-id="' + d.id + '"><span><span class="nm">' + esc(d.n) + '</span>' +
+      (d.aka ? '<br><span class="ak">' + esc(d.aka) + '</span>' : '') + '</span>' +
+      (rv ? '<span class="rv' + (rv.ok + rv.chg === rv.total ? ' done' : '') + '">' + (rv.ok + rv.chg) + '/' + rv.total + (rv.chg ? ' · ' + rv.chg + ' ✎' : '') + '</span>' : '') + '</button>';
+  });
+  $('list').innerHTML = h || '<div class="count">No match. Try another name (e.g. "epinephrine").</div>';
+  $('cnt').textContent = n + ' of ' + DRUGS.length + ' drugs';
+}
+function renderDetail(){
+  var d = BYID[sel], el = $('detail');
+  if(!d){ return; }
+  var h = '<button class="obtn back" id="bBack">‹ All drugs</button><div class="card"><div class="dh"><h2>' + esc(d.n) + '</h2>' + (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</div>';
+  h += '<div class="form">' + esc(d.form || '') + ' · ' + d.cat.map(function(c){ return esc(CATS[c]); }).join(', ') + '</div>';
+  h += '<div class="forwt">' + (P.wt ? 'Doses for ' + fmt(P.wt) + ' kg' + (P.age != null ? ', ' + ageTxt(P.age) : '') : '<span style="color:var(--red)">No weight entered: per-kg doses only</span>') + '</div>';
+  h += d.rev ? '<span class="ver">Reviewed: ' + esc(d.rev) + '</span>' : '<span class="unv">Awaiting PICU consultant review: verify before use</span>';
+  if(d.doses && d.doses.length){ h += '<h3>Doses</h3>'; d.doses.forEach(function(L, i){ h += lineHTML(L, d.id + '#d' + i); }); }
+  if(d.inf && d.inf.length){ h += '<h3>Infusions</h3>'; d.inf.forEach(function(I, i){ h += infHTML(I, d.id + '#i' + i); }); }
+  if(d.note) h += '<div class="note">' + esc(d.note) + '</div>';
+  h += '</div>';
+  el.innerHTML = h;
+  wireInf(el); wireReview(el);
+  $('bBack').addEventListener('click', closeDetail);
+}
+function closeDetail(){
+  document.body.classList.remove('detail-open');
+  history.replaceState(null, '', location.pathname);
+  var b = $('list').querySelector('.li.on'); if(b) b.scrollIntoView({ block:'center' });
+}
+function pick(id, push){
+  if(!BYID[id]) return;
+  sel = id; renderList(); renderDetail();
+  if(push !== false) history.replaceState(null, '', '#' + id);
+  document.body.classList.add('detail-open');
+  if(window.innerWidth < 900) window.scrollTo(0, 0);
+}
+
+/* ---------- infusions tab ---------- */
+function renderInf(){
+  var q = $('qi').value.trim().toLowerCase(), h = '';
+  DRUGS.forEach(function(d){
+    if(!d.inf || !d.inf.length) return;
+    if(q && (d.n + ' ' + (d.aka || '') + ' ' + d.inf.map(function(I){ return I.i; }).join(' ')).toLowerCase().indexOf(q) < 0) return;
+    h += '<div class="card"><div class="dh"><h2 style="font-size:18px">' + esc(d.n) + '</h2>' + (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</div>';
+    d.inf.forEach(function(I, i){ h += infHTML(I, d.id + '#i' + i); });
+    h += '</div>';
+  });
+  $('infList').innerHTML = h;
+  wireInf($('infList')); wireReview($('infList'));
+}
+
+/* ---------- resus tab ---------- */
+var RESUS = [
+  ['adrenaline',0,'Adrenaline (arrest)'], ['adrenaline',2,'Adrenaline IM (anaphylaxis)'], ['amiodarone',0,'Amiodarone (VF/pVT)'],
+  ['adenosine',0,'Adenosine 1st'], ['adenosine',1,'Adenosine 2nd'], ['atropine',0,'Atropine'],
+  ['calcium-gluconate',0,'Calcium gluconate 10%'], ['glucose',0,'Glucose 10% (hypoglycaemia)'], ['bicarbonate',0,'Sodium bicarbonate 8.4%'],
+  ['magnesium',1,'Magnesium (torsades)'], ['lorazepam',0,'Lorazepam (seizure)'], ['midazolam',0,'Midazolam buccal (seizure)'],
+  ['levetiracetam',0,'Levetiracetam (seizure)'], ['saline3',0,'Sodium chloride 3% (ICP)'], ['ketamine',0,'Ketamine (induction)'],
+  ['fentanyl',0,'Fentanyl'], ['rocuronium',0,'Rocuronium (RSI)'], ['naloxone',0,'Naloxone']
+];
+function lineCalc(L){
+  var b = perBasis(L.u || ''), d = arr(L.d), v = d.map(function(x){ return x * P.wt; }), cap = false;
+  if(L.mx != null) v = v.map(function(x){ if(x > L.mx * 1.0001){ cap = true; return L.mx; } return x; });
+  return { dose: fmtR(v) + ' ' + b.base + (cap ? ' (max)' : ''), vol: L.c ? fmtR(v.map(function(x){ return x / L.c; })) + ' mL' : '', cl: L.cl || '' };
+}
+function renderResus(){
+  var el = $('resus');
+  if(!P.wt){ el.innerHTML = '<div class="card"><p style="margin:0">Enter the weight (or age, then <b>Estimate weight from age</b>) to build this child\'s resuscitation sheet.</p></div>'; return; }
+  var h = '<div class="card"><h2 style="margin:0 0 4px;font-size:20px">Resuscitation: ' + fmt(P.wt) + ' kg' + (P.age != null ? ', ' + ageTxt(P.age) : '') + '</h2><span class="unv">Awaiting PICU consultant review</span>';
+  h += '<h3>Electricity, fluids, airway</h3><table><tbody>';
+  var j = 4 * P.wt;
+  h += '<tr><td>Defibrillation (VF / pVT)</td><td class="n">' + (j >= 150 ? 'Adult setting' : fmt(j) + ' J') + '</td><td class="s">4 J/kg; do not exceed the adult setting of your defibrillator</td></tr>';
+  h += '<tr><td>Synchronised cardioversion</td><td class="n">' + fmt(P.wt) + ' J → ' + fmt(2 * P.wt) + ' J</td><td class="s">1 J/kg, then 2 J/kg</td></tr>';
+  h += '<tr><td>Fluid bolus</td><td class="n">' + fmt(Math.min(10 * P.wt, 500)) + ' mL</td><td class="s">10 mL/kg crystalloid (max 500 mL); reassess after each</td></tr>';
+  h += '<tr><td>Blood (haemorrhage)</td><td class="n">' + fmt(Math.min(10 * P.wt, 500)) + ' mL</td><td class="s">10 mL/kg red cells / plasma</td></tr>';
+  if(P.age != null && P.age >= 1){
+    var a = P.age;
+    h += '<tr><td>ETT internal diameter</td><td class="n">' + (Math.round((a / 4 + 3.5) * 2) / 2).toFixed(1) + ' cuffed / ' + (Math.round((a / 4 + 4) * 2) / 2).toFixed(1) + ' uncuffed</td><td class="s">age/4 + 3.5 (cuffed), age/4 + 4 (uncuffed)</td></tr>';
+    h += '<tr><td>ETT length at lips / nose</td><td class="n">' + fmt(a / 2 + 12) + ' / ' + fmt(a / 2 + 15) + ' cm</td><td class="s">age/2 + 12 oral, age/2 + 15 nasal</td></tr>';
+  } else if(P.age != null){
+    h += '<tr><td>ETT internal diameter</td><td class="n">' + (P.wt < 1 ? '2.5' : P.wt < 2 ? '3.0' : P.wt < 3.5 ? '3.0–3.5' : '3.5 uncuffed / 3.0 cuffed') + '</td><td class="s">term infant ~3.5 uncuffed; check leak</td></tr>';
+    h += '<tr><td>ETT length at lips</td><td class="n">' + fmt(6 + P.wt) + ' cm</td><td class="s">weight + 6 (neonates)</td></tr>';
+  }
+  h += '</tbody></table><h3>Drugs</h3><table><thead><tr><th>Drug</th><th>Dose</th><th>Volume</th></tr></thead><tbody>';
+  RESUS.forEach(function(r){
+    var d = BYID[r[0]], L = d && d.doses[r[1]]; if(!L || L.by || L.t) return;
+    var c = lineCalc(L);
+    h += '<tr><td><a href="#' + d.id + '" data-go="' + d.id + '">' + esc(r[2]) + '</a><br><span class="s" style="color:var(--dim);font-size:12px">' + esc(L.r) + '</span></td><td class="n">' + esc(c.dose) + '</td><td>' + (c.vol ? '<b>' + esc(c.vol) + '</b><br><span style="color:var(--dim);font-size:12px">' + esc(c.cl) + '</span>' : '') + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  el.innerHTML = h;
+}
+
+/* ---------- reference tab ---------- */
+function renderRef(){
+  var h = '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">Normal values by age</h2><p class="s" style="color:var(--dim);font-size:13px;margin:0 0 8px">Approximate awake ranges; use your local early-warning chart.</p>';
+  h += '<table><thead><tr><th>Age</th><th>HR /min</th><th>RR /min</th><th>Systolic BP mmHg</th><th>Est. weight</th></tr></thead><tbody>';
+  [['Term newborn','100–160','40–60','60–80','3.5 kg'],['< 1 y','110–160','30–40','70–90','4–10 kg'],['1–2 y','100–150','25–35','80–95','10–12 kg'],['2–5 y','95–140','25–30','80–100','12–18 kg'],['5–12 y','80–120','20–25','90–110','18–40 kg'],['> 12 y','60–100','15–20','100–120','> 40 kg']]
+    .forEach(function(r){ h += '<tr>' + r.map(function(c, i){ return i ? '<td>' + c + '</td>' : '<td><b>' + c + '</b></td>'; }).join('') + '</tr>'; });
+  h += '</tbody></table><p style="font-size:13px">Lowest acceptable systolic BP (1–10 y) ≈ 70 + 2 × age (years) mmHg.</p></div>';
+
+  h += '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">Formulae</h2><table><tbody>';
+  h += '<tr><td>Weight from age</td><td>0–12 mo: 0.5 × months + 4 · 1–5 y: 2 × age + 8 · 6–12 y: 3 × age + 7</td></tr>';
+  h += '<tr><td>Body surface area</td><td>Mosteller: √(height cm × weight kg / 3600). Without height: (4W + 7)/(W + 90)</td></tr>';
+  h += '<tr><td>ETT size (≥ 1 y)</td><td>Cuffed age/4 + 3.5 · uncuffed age/4 + 4 · length oral age/2 + 12, nasal age/2 + 15 cm</td></tr>';
+  h += '<tr><td>Circulating blood volume</td><td>Neonate 85–90 mL/kg · child 75–80 mL/kg · adult 70 mL/kg</td></tr>';
+  h += '<tr><td>Red-cell transfusion</td><td>Volume (mL) ≈ weight × desired Hb rise (g/dL) × 4–5</td></tr>';
+  h += '<tr><td>Corrected sodium (hyperglycaemia)</td><td>Na + 0.3 × (glucose mmol/L − 5.5)</td></tr>';
+  h += '<tr><td>Anion gap</td><td>Na − (Cl + HCO₃) · normal about 8–16 mmol/L</td></tr>';
+  h += '<tr><td>Osmolality (calculated)</td><td>2 × Na + glucose + urea (mmol/L)</td></tr>';
+  h += '<tr><td>Oxygenation index</td><td>(FiO₂ × mean airway pressure × 100) / PaO₂ (mmHg)</td></tr>';
+  h += '<tr><td>Free water deficit</td><td>0.6 × weight × (Na / 140 − 1) litres</td></tr>';
+  h += '</tbody></table></div>';
+
+  h += '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">Maintenance fluids</h2>';
+  if(P.wt){
+    var w = P.wt, hr = w <= 10 ? 4 * w : w <= 20 ? 40 + 2 * (w - 10) : 60 + (w - 20);
+    hr = Math.min(hr, 100);
+    h += '<p style="font-size:16px;margin:4px 0">Full maintenance for ' + fmt(w) + ' kg: <b style="color:var(--red)">' + fmt(hr) + ' mL/h</b> (' + fmt(hr * 24) + ' mL/day) · ⅔: <b>' + fmt(hr * 2 / 3) + ' mL/h</b></p>';
+  }
+  h += '<p style="font-size:13px;margin:4px 0">Holliday–Segar 4–2–1: 4 mL/kg/h for the first 10 kg, 2 mL/kg/h for the next 10 kg, 1 mL/kg/h thereafter (max about 100 mL/h). Use isotonic fluid with glucose. Many PICU patients need restriction (⅔ or less): SIADH, ventilation, raised ICP, cardiac and renal failure.</p></div>';
+  $('ref').innerHTML = h;
+}
+
+/* ---------- review tab ---------- */
+function renderReview(){
+  var tot = 0, ok = 0, chg = 0, lines = [];
+  DRUGS.forEach(function(d){ var r = drugRV(d); tot += r.total; ok += r.ok; chg += r.chg; });
+  Object.keys(RV.items).forEach(function(k){ var r = RV.items[k]; if(r.s === 'chg' || r.n) lines.push(k); });
+  var pct = tot ? Math.round((ok + chg) / tot * 100) : 0;
+  var h = '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">Consultant review</h2>';
+  h += '<p style="font-size:14px;margin:0 0 8px">Every dose in this pilot is unverified. Turn on Review mode, open each drug, and mark every line <b>✓ Correct</b> or <b>✎ Needs change</b> with what it should say. Your marks are saved on this device only; export them to send back.</p>';
+  h += '<div class="fld" style="margin:8px 0"><label for="rvBy">Reviewer name</label><input class="txt" id="rvBy" value="' + esc(RV.by) + '" placeholder="e.g. Dr A. Kumar, PICU"></div>';
+  h += '<div class="btnrow"><button class="pbtn" id="rvToggle">' + (reviewOn ? 'Turn review mode off' : 'Turn review mode on') + '</button></div>';
+  h += '<div class="prog" aria-label="Review progress"><i style="width:' + pct + '%"></i></div>';
+  h += '<p style="font-size:14px">' + (ok + chg) + ' of ' + tot + ' dose lines reviewed (' + pct + '%) · <b style="color:var(--green)">' + ok + ' correct</b> · <b style="color:var(--red)">' + chg + ' need change</b></p>';
+  h += '<div class="btnrow"><button class="obtn" id="rvExport">Download review file</button><button class="obtn" id="rvCopy">Copy changes as text</button><button class="dbtn" id="rvClear">Clear all marks</button></div>';
+  if(lines.length){
+    h += '<h3>Changes requested</h3><table><tbody>';
+    lines.forEach(function(k){ var p = k.split('#'), d = BYID[p[0]], L = lineOf(k), r = RV.items[k];
+      h += '<tr><td><a href="#' + p[0] + '" data-go="' + p[0] + '">' + esc(d ? d.n : p[0]) + '</a><br><span style="font-size:12px;color:var(--dim)">' + esc(L ? L.i : '') + '</span></td><td>' + esc(r.n || '(no note)') + '</td></tr>'; });
+    h += '</tbody></table>';
+  }
+  h += '</div>';
+  $('review').innerHTML = h;
+  $('rvBy').addEventListener('input', function(e){ RV.by = e.target.value; saveRV(); });
+  $('rvToggle').addEventListener('click', function(){ setReview(!reviewOn); });
+  $('rvExport').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify({ app:'PICU Doses', version:VERSION, exported:new Date().toISOString(), reviewer:RV.by, items:RV.items }, null, 2)], { type:'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'picu-doses-review-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+  $('rvCopy').addEventListener('click', function(){
+    var t = 'PICU Doses ' + VERSION + ' review by ' + (RV.by || '(name)') + '\n\n';
+    lines.forEach(function(k){ var d = BYID[k.split('#')[0]], L = lineOf(k); t += '• ' + (d ? d.n : k) + ': ' + (L ? L.i : '') + '\n  → ' + (RV.items[k].n || '(no note)') + '\n'; });
+    t += '\nReviewed ' + (ok + chg) + ' of ' + tot + ' lines; ' + ok + ' correct, ' + chg + ' need change.';
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ $('rvCopy').textContent = 'Copied'; }, function(){ prompt('Copy this text:', t); });
+  });
+  $('rvClear').addEventListener('click', function(){ if(confirm('Clear all review marks on this device?')){ RV.items = {}; saveRV(); renderAll(); } });
+}
+function lineOf(k){
+  var p = k.split('#'), d = BYID[p[0]]; if(!d) return null;
+  var m = p[1].match(/^([di])(\d+)$/); if(!m) return null;
+  return m[1] === 'd' ? (d.doses || [])[+m[2]] : (d.inf || [])[+m[2]];
+}
+function setReview(on){
+  reviewOn = on; store('picuReviewOn', on ? '1' : '0');
+  $('bReview').textContent = 'Review: ' + (on ? 'on' : 'off');
+  $('bReview').classList.toggle('on', on);
+  $('bReview').setAttribute('aria-pressed', on ? 'true' : 'false');
+  renderAll();
+}
+
+/* ---------- tabs, theme, wiring ---------- */
+var tab = 'drugs';
+function showTab(t){
+  tab = t;
+  document.querySelectorAll('.tab').forEach(function(b){ var on = b.getAttribute('data-tab') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  ['drugs','inf','resus','ref','review'].forEach(function(x){ $('p-' + x).classList.toggle('hidden', x !== t); });
+  renderAll();
+}
+function renderAll(){
+  if(tab === 'drugs'){ renderList(); renderDetail(); }
+  else if(tab === 'inf') renderInf();
+  else if(tab === 'resus') renderResus();
+  else if(tab === 'ref') renderRef();
+  else if(tab === 'review') renderReview();
+}
+var THEMES = ['auto','light','dark'], theme = store('picuTheme') || 'auto';
+function applyTheme(){
+  var dark = theme === 'dark' || (theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.classList.toggle('dark', dark);
+  $('bTheme').textContent = 'Theme: ' + theme.charAt(0).toUpperCase() + theme.slice(1);
+}
+$('bTheme').addEventListener('click', function(){ theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; store('picuTheme', theme); applyTheme(); });
+if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addListener(applyTheme);
+applyTheme();
+
+$('bReview').addEventListener('click', function(){ setReview(!reviewOn); });
+document.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); }); });
+['wt','ageY','ageM','ht'].forEach(function(id){ $(id).addEventListener('input', function(){ infState = {}; readPt(); }); });
+$('bEst').addEventListener('click', function(){
+  readPt();
+  if(P.age == null){ $('ageY').focus(); return; }
+  var e = estWt(P.age);
+  if(!e){ alert('Weight estimation formulas cover 0–12 years. Weigh the child.'); return; }
+  $('wt').value = Math.round(e * 10) / 10; infState = {}; readPt();
+});
+$('bClr').addEventListener('click', function(){ ['wt','ageY','ageM','ht'].forEach(function(id){ $(id).value = ''; }); infState = {}; readPt(); $('wt').focus(); });
+$('q').addEventListener('input', renderList);
+$('qi').addEventListener('input', renderInf);
+$('cats').addEventListener('click', function(e){ var c = e.target.getAttribute('data-c'); if(c === null) return; cat = c || null; renderCats(); renderList(); });
+$('list').addEventListener('click', function(e){ var b = e.target.closest('.li'); if(b) pick(b.getAttribute('data-id')); });
+document.addEventListener('click', function(e){
+  var a = e.target.closest('[data-go]'); if(!a) return;
+  e.preventDefault(); showTab('drugs'); pick(a.getAttribute('data-go'));
+});
+$('q').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ var f = $('list').querySelector('.li'); if(f) pick(f.getAttribute('data-id')); }
+});
+
+/* disclaimer gate: once per version */
+if(store('picuAck') === VERSION) $('gate').classList.add('hidden'); else $('gateOk').focus();
+$('gateOk').addEventListener('click', function(){ store('picuAck', VERSION); $('gate').classList.add('hidden'); $('wt').focus(); });
+
+renderCats(); setReview(reviewOn); readPt();
+var h0 = decodeURIComponent(location.hash.slice(1)); if(BYID[h0]) pick(h0, false);
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+</body>
+</html>
