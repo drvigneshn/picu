@@ -75,7 +75,7 @@ Built for ward rounds on a phone in one hand or a tablet on the trolley.
   *Trigger (v0.3): on a 390px phone the detail card sat inside 12px gutters with its own border and
   looked boxed in, which the user called "sloppy".*
 - **≥ 700px: list beside detail** (list 240–300px, 340px from 1100px). The list is sticky under the
-  strip. **< 700px: list or detail**, with "‹ All drugs".
+  app bar. **< 700px: list or detail**, with "‹ All drugs".
   *Trigger (v0.3): an 820px portrait tablet showed only the list and had to swap screens for every
   drug; on rounds the tablet should show both.*
 - **App bar (v0.4):** a dark navy bar (`#0b1f3a`), sticky at every width: logo and title, the
