@@ -1,4 +1,4 @@
-# PICU Companion — design system (v0.3.0)
+# PICU Companion — design system (v0.4.0)
 
 Derived from Code Blue Companion's `DESIGN.md` (repo `drvigneshn/cbc`) and tested against this
 app in the v0.2.0 audit. Where the audit showed a CBC rule was wrong *for this product*, the rule
@@ -78,15 +78,23 @@ Built for ward rounds on a phone in one hand or a tablet on the trolley.
   strip. **< 700px: list or detail**, with "‹ All drugs".
   *Trigger (v0.3): an 820px portrait tablet showed only the list and had to swap screens for every
   drug; on rounds the tablet should show both.*
-- **Sticky patient strip** at every width: once the patient bar scrolls away a 52px strip pins to the
-  top with weight (large), age and BSA, the open drug, "Change" (scrolls up and focuses weight) and,
-  on a phone with a drug open, "‹" back. With no weight it reads "No weight" in red and "Enter weight".
-  On a phone with a drug open BSA is dropped so the drug name fits.
-  *Trigger (v0.3): scrolling a long drug (midazolam, 4 dose lines and an infusion) on a phone left no
-  weight on screen while the doses were being read.* This replaces the v0.2 rule "the patient bar
-  is sticky only ≥ 700px".
-- **Patient bar** is a grid: weight is first, widest and outlined in blue at 24px; all fields 48px.
-  On a phone, the two actions take their own full row.
+- **App bar (v0.4):** a dark navy bar (`#0b1f3a`), sticky at every width: logo and title, the
+  **weight chip** ("18 kg · 4 y", or a white "Enter weight" in red when empty) and a ≡ menu. On a phone
+  with a drug open, the logo becomes "‹" and the title becomes the drug name.
+- **Patient panel folds away:** it is open until a weight exists, then closes on Done, Enter, picking
+  a drug or changing tab. Tapping the weight chip reopens it. It never closes while the weight is empty.
+  Weight warnings (far from expected for age, over 40 kg) sit outside the panel so they stay visible.
+  Height is behind "+ Height"; "Estimate weight from age" shows only while the weight is empty.
+  *Trigger (v0.4): on a 390px phone the patient form, two large buttons and the tabs took ~40% of the
+  screen, and the first dose on a drug page started ~80% of the way down.* This replaces the v0.3
+  sticky strip, which only appeared after scrolling past the form.
+- **Menu (≡):** theme (Auto / Light / Dark), New patient, and the About / legal links. Theme and
+  Clear patient used to be large controls in the header and patient bar.
+- **Tabs:** under the bar from 700px; a fixed **bottom tab bar** with icons on phones (thumb reach),
+  hidden while the keyboard is up. *Trigger (v0.4): top tabs were out of thumb reach on rounds;
+  the sister ER app's bottom bar already worked.*
+- The drug page no longer repeats "For 18 kg · 4 y": the bar always shows it. With no weight it still
+  says "No weight: per-kg doses only" in red.
 - Category chips wrap from 1100px and scroll in one row below it.
   *Triggers: on a 390px phone they took seven rows; on an 820px tablet three rows pushed the list down.*
 - Tabs are underline tabs: Drugs, Infusions, Resus, Reference. (Review tab removed in v0.3.2.)
@@ -97,6 +105,9 @@ Built for ward rounds on a phone in one hand or a tablet on the trolley.
 
 ## Infusions
 
+- **Infusions tab (v0.4):** one row per infusion: drug, indication and `1 mL/h = X unit` for this
+  weight. Tap to open the syringe, rate table and converter. *Trigger: each infusion was a full
+  card, so the tab was a very long scroll before you found the one you needed.*
 - The rule reads `1 mL/h = X unit`, then the concentration, then a **horizontal** rate table (dose row
   over mL/h row), which fits a phone without wrapping.
 - A two-way converter: type a dose to get mL/h, or mL/h to get the dose (the bedside question on rounds

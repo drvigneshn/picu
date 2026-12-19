@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PICU Companion · a PediaOS product</title>
 <meta name="description" content="PICU Companion, a PediaOS product: weight-based paediatric intensive care drug doses, infusions and resuscitation tables for clinicians. Works offline.">
-<meta name="theme-color" content="#1668c4">
+<meta name="theme-color" content="#0b1f3a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -19,7 +19,7 @@
     --on-blue:#fff; --on-green:#fff; --red-fill:#d92d3c; --on-red:#fff;
     --amber-bg:#fff4e0; --blue-bg:#eaf2fd; --green-bg:#e6f5ef; --red-bg:#fdecee;
     --r-sm:8px; --r-md:12px; --r-lg:16px;
-    --strip-h:52px;
+    --bar-h:103px;
     color-scheme: light;
   }
   body.dark{
@@ -44,21 +44,40 @@
   button:active{transform:scale(.97)}
   .wrapw{max-width:1200px; margin:0 auto}
 
-  /* ── top block: header + patient + tabs, one white surface ── */
-  .top{background:var(--card); border-bottom:1px solid var(--line)}
-  .apphead{display:flex; align-items:center; gap:10px; padding:10px 16px 6px; padding-top:max(10px, env(safe-area-inset-top))}
+  /* ── app bar: logo/title, weight chip, menu. Sticky at every width ── */
+  .bar{position:sticky; top:0; z-index:40; background:#0b1f3a; color:#fff; padding-top:env(safe-area-inset-top)}
+  body.dark .bar{background:#0d1626}
+  .barin{display:flex; align-items:center; gap:8px; height:56px; padding:0 8px 0 12px; max-width:1200px; margin:0 auto}
   .logo{width:30px; height:30px; flex:none}
-  .apphead h1{font-size:17px; margin:0; letter-spacing:-.1px; line-height:1.2}
-  .apphead h1 small{display:block; font-size:12px; color:var(--dim); font-weight:500; margin-top:1px}
-  .apphead h1 small a{color:inherit}
-  .vbadge{font-size:11px; color:var(--dim); margin-left:4px}
-  .hsp{flex:1}
-  .hbtn{min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:transparent; font-size:13px; color:var(--dim)}
-  .hbtn:hover{color:var(--txt); border-color:var(--line2)}
+  .bt{min-width:0; flex:1; line-height:1.2}
+  .bt h1{margin:0; font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bt small{display:block; font-size:11px; color:rgba(255,255,255,.72); white-space:nowrap}
+  .bback{display:none; flex:none; min-width:44px; min-height:44px; border:none; background:none; color:#fff; font-size:28px; line-height:1; padding:0 0 3px; margin-left:-8px}
+  .wchip{display:flex; align-items:center; gap:6px; flex:none; min-height:44px; padding:0 14px; border:1px solid rgba(255,255,255,.3); border-radius:999px; background:rgba(255,255,255,.1); color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .wchip b{font-size:19px; letter-spacing:-.2px; line-height:1}
+  .wchip span{line-height:1; padding-top:3px}
+  .wchip span{font-size:13px; color:rgba(255,255,255,.78)}
+  .wchip:hover{background:rgba(255,255,255,.16)}
+  .wchip.nowt{background:#fff; border-color:#fff; color:#b3261e}
+  .wchip.nowt b{font-size:15px}
+  .ibtn{flex:none; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.22); border-radius:10px; background:rgba(255,255,255,.08); color:#fff}
+  .ibtn svg{width:20px; height:20px}
+  .ibtn:hover{background:rgba(255,255,255,.16)}
+  .bar :focus-visible{outline-color:#fff}
 
-  /* patient */
-  .pt{padding:6px 16px 10px}
-  .ptrow{display:grid; grid-template-columns:150px 92px 92px 104px 1fr; gap:10px; align-items:end}
+  /* tabs: under the bar from 700px, a bottom bar on phones */
+  .tabs{background:var(--card); border-bottom:1px solid var(--line); color:var(--txt)}
+  .tabl{display:flex; max-width:1200px; margin:0 auto; padding:0 8px}
+  .tab{min-height:46px; padding:0 16px; border:none; border-bottom:3px solid transparent; background:none; color:var(--dim); white-space:nowrap; font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px}
+  .tab svg{width:22px; height:22px; display:none}
+  .tab:hover{color:var(--txt)}
+  .tab.on{color:var(--blue); border-bottom-color:var(--blue)}
+
+  /* patient panel: open until a weight is set, then folds into the weight chip */
+  .pt{background:var(--card); border-bottom:1px solid var(--line)}
+  .pt.closed{display:none}
+  .ptin{max-width:1200px; margin:0 auto; padding:12px 16px 12px}
+  .ptrow{display:grid; grid-template-columns:170px 100px 100px 110px; gap:10px; align-items:end}
   .fld{display:flex; flex-direction:column; gap:4px; min-width:0}
   .fld label{font-size:12px; font-weight:600; color:var(--dim); letter-spacing:.2px; line-height:16px}
   .fld input{height:48px; width:100%; border:1px solid var(--line2); border-radius:var(--r-sm); background:var(--card); padding:0 12px; font-size:17px; font-weight:600}
@@ -68,37 +87,29 @@
   .unitin span{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:15px; font-weight:600; color:var(--dim); pointer-events:none}
   .fld.wt label{color:var(--blue)}
   .fld.wt input{font-size:24px; font-weight:700; padding-right:40px; border:2px solid var(--blue); font-variant-numeric:tabular-nums}
-  .ptrow .acts{display:flex; gap:6px; justify-content:flex-end}
-  .estbtn,.clrbtn{height:48px; padding:0 14px; border:1px solid var(--line2); border-radius:var(--r-sm); background:var(--card); font-size:14px; font-weight:600; white-space:nowrap}
-  .estbtn{color:var(--blue)}
-  .clrbtn{color:var(--red); border-color:color-mix(in srgb, var(--red) 45%, var(--line2))}
-  .ptsum{font-size:13px; color:var(--dim); margin-top:8px; min-height:19px}
+  .fld.ht{display:none}
+  .pt.ht-on .fld.ht{display:flex}
+  .ptfoot{display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; margin-top:6px}
+  .ptsum{font-size:13px; color:var(--dim); flex:1 1 100%; min-height:19px; margin:2px 0}
   .ptsum b{color:var(--txt)}
-  .ptwarn{margin-top:8px; font-size:13px; color:var(--amber); background:var(--amber-bg); border-radius:var(--r-sm); padding:8px 12px}
+  .lnk{min-height:44px; min-width:44px; border:none; background:none; color:var(--blue); font-weight:600; font-size:14px; padding:0}
+  .lnk.red{color:var(--red)}
+  .donebtn{margin-left:auto; min-height:44px; padding:0 22px; border:none; border-radius:var(--r-sm); background:var(--blue); color:var(--on-blue); font-weight:700; font-size:15px}
+  .ptwarn{font-size:13px; color:var(--amber); background:var(--amber-bg); border-bottom:1px solid var(--line)}
+  .ptwarn > div{max-width:1200px; margin:0 auto; padding:9px 16px}
 
-  /* tabs */
-  .tabs{overflow-x:auto; scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabl{display:flex; max-width:1200px; margin:0 auto; padding:0 8px}
-  .tab{min-height:46px; padding:0 14px; border:none; border-bottom:3px solid transparent; background:none; color:var(--dim); white-space:nowrap; font-size:15px; font-weight:600}
-  .tab:hover{color:var(--txt)}
-  .tab.on{color:var(--blue); border-bottom-color:var(--blue)}
-
-  /* ── sticky patient strip (appears once the patient row scrolls away) ── */
-  .strip{position:fixed; left:0; right:0; top:0; z-index:40; height:calc(var(--strip-h) + env(safe-area-inset-top)); padding:env(safe-area-inset-top) 8px 0 8px;
-    display:flex; align-items:center; gap:6px; background:var(--card); border-bottom:1px solid var(--line);
-    transform:translateY(-100%); transition:transform .16s ease-out; visibility:hidden}
-  .strip.show{transform:none; visibility:visible}
-  .strip .sback{min-height:44px; min-width:44px; border:none; background:none; color:var(--blue); font-size:22px; font-weight:600; padding:0 6px; display:none}
-  @media (max-width:699px){ body.detail-open .strip .sback{display:inline-block} }
-  .strip .swt{display:flex; align-items:baseline; gap:6px; min-width:0; padding-left:6px}
-  .strip .swt b{font-size:20px; font-variant-numeric:tabular-nums}
-  .strip .swt span{font-size:13px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .strip .sdrug{flex:1; min-width:0; text-align:right; font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px}
-  .strip .sedit{min-height:44px; padding:0 12px; border:1px solid var(--line2); border-radius:999px; background:var(--card); color:var(--blue); font-size:13px; font-weight:600; flex:none}
-  .strip.nowt .swt b{color:var(--red); font-size:15px}
-  @media (max-width:699px){ body.detail-open .strip .swt span{display:none} .strip .sdrug{font-size:16px} }
-  @media (min-width:900px){ body.detail-open .strip .sback{display:none} }
+  /* menu (≡) */
+  .menu{position:fixed; z-index:60; top:calc(env(safe-area-inset-top) + 60px); right:max(8px, calc((100vw - 1200px) / 2 + 8px)); width:min(300px, calc(100vw - 16px)); background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:0 14px 36px rgba(10,16,28,.22); padding:10px}
+  .menu .mh{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--dim); margin:4px 6px 6px}
+  .seg{display:flex; border:1px solid var(--line2); border-radius:var(--r-sm); overflow:hidden; margin:0 0 8px}
+  .seg button{flex:1; min-height:44px; border:none; border-left:1px solid var(--line2); background:var(--card); font-weight:600; font-size:14px}
+  .seg button:first-child{border-left:none}
+  .seg button.on{background:var(--blue); color:var(--on-blue)}
+  .mi{display:flex; align-items:center; width:100%; min-height:44px; padding:0 8px; border:none; border-radius:var(--r-sm); background:none; color:var(--txt); text-align:left; text-decoration:none; font-size:15px}
+  .mi:hover{background:var(--card2)}
+  .mi.red{color:var(--red); font-weight:600}
+  .msep{height:1px; background:var(--line); margin:6px 0}
+  .menu .mfoot{font-size:12px; color:var(--dim); margin:6px 8px 2px}
 
   /* ── content ── */
   main{min-height:60vh}
@@ -135,7 +146,7 @@
   .back{display:none}
   @media (min-width:700px){
     .split{grid-template-columns:minmax(240px,300px) 1fr}
-    .list{max-height:calc(100vh - var(--strip-h) - 32px); overflow:auto; position:sticky; top:calc(var(--strip-h) + 16px)}
+    .list{max-height:calc(100vh - var(--bar-h) - 32px); overflow:auto; position:sticky; top:calc(var(--bar-h) + 16px)}
   }
   @media (min-width:1100px){ .split{grid-template-columns:340px 1fr} }
   @media (max-width:1099px){
@@ -212,6 +223,24 @@
     .conv input{width:100%}
   }
   .conv input.hi{border-color:var(--amber); color:var(--amber)}
+  /* infusions tab: one line per infusion, tap to set the syringe */
+  .ilist{border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); overflow:hidden}
+  .irow{border-bottom:1px solid var(--line)}
+  .irow:last-child{border-bottom:none}
+  .infh{display:grid; grid-template-columns:1fr auto; gap:1px 10px; align-items:center; width:100%; min-height:60px; padding:10px 14px; border:none; background:var(--card); text-align:left}
+  .infh:hover{background:var(--card2)}
+  .infh .nm{font-weight:700; font-size:16px}
+  .infh .nm span{font-weight:500; font-size:13px; color:var(--dim); margin-left:6px}
+  .infh .ix{font-size:13px; color:var(--dim)}
+  .infh .sum{font-size:15px; font-weight:700; color:var(--red); font-variant-numeric:tabular-nums}
+  .infh .sum.dim{color:var(--dim); font-weight:500; font-size:13px}
+  .infh .chev{grid-column:2; grid-row:1 / span 3; color:var(--dim); font-size:22px; transition:transform .15s}
+  .infh[aria-expanded="true"]{background:var(--card2)}
+  .infh[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  .infh[aria-expanded="true"] .sum{display:none}
+  .irow .inf{border-top:none; padding:2px 14px 16px; background:var(--card2)}
+  .irow .inf > .ind{display:none}
+  .irow .conv{background:var(--card)}
   .inf .warn{margin:4px 0 8px; font-size:13px; color:var(--amber); background:var(--amber-bg); border-radius:var(--r-sm); padding:8px 12px}
 
   /* generic tables (reference) */
@@ -255,22 +284,31 @@
 
   /* ── phone ── */
   @media (max-width:699px){
-    .apphead{padding:8px 12px 4px}
-    .pt{padding:4px 12px 10px}
-    .ptrow{grid-template-columns:1.45fr 1fr .85fr 1fr; gap:8px}
-    .ptrow .acts{grid-column:1 / -1; justify-content:stretch}
-    .estbtn,.clrbtn{flex:1; height:44px}
-    .tab{flex:1 0 auto; padding:0 8px; font-size:14px}
+    .ptin{padding:12px 12px 10px}
+    .ptrow{grid-template-columns:1.5fr 1fr 1fr; gap:8px}
+    .fld.ht{grid-column:1 / -1}
+    .bt small{display:none}
+    body.detail-open .bback{display:inline-flex; align-items:center; justify-content:center}
+    body.detail-open .logo{display:none}
+    body.detail-open .back{display:none !important}
+    body.detail-open #p-drugs{padding-top:0}
+    /* bottom tab bar, thumb reach */
+    .tabs{position:fixed; left:0; right:0; bottom:0; z-index:40; border-bottom:none; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom)}
+    .tabl{padding:0}
+    .tab{flex:1; flex-direction:column; justify-content:center; gap:2px; min-height:58px; padding:4px 2px 2px; font-size:12px; border-bottom:none; border-top:3px solid transparent}
+    .tab svg{display:block}
+    .tab.on{border-top-color:var(--blue)}
+    body.kb .tabs{display:none}
+    body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     .pane{padding:12px}
     /* drug detail reads as the page, not a card on a card */
     #detail > .card{margin:0 -12px; border-left:none; border-right:none; border-radius:0; padding:14px 16px}
     .card{padding:14px}
     .dh h2{font-size:24px}
   }
-  @media (max-width:360px){ .ptrow{grid-template-columns:1.3fr 1fr 1fr} .fld.ht{grid-column:1 / -1}
-    .estbtn,.clrbtn{white-space:normal; line-height:1.15; padding:0 8px; min-width:0} }
+  @media (max-width:360px){ .wchip span{display:none} .ptrow{grid-template-columns:1fr 1fr} .fld.wt{grid-column:1 / -1} }
 
-  @media print{ .top .apphead,.tabs,.chips,.searchw,.list,footer,.strip,.acts{display:none !important} }
+  @media print{ .bar,.tabs,.pt,.menu,.chips,.searchw,.list,footer{display:none !important} }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
 </style>
 </head>
@@ -279,7 +317,7 @@
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="box">
     <h2 id="gateT">Before you use PICU Companion</h2>
-    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.3.2</b>.</p>
+    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.4.0</b>.</p>
     <ul>
       <li><b>Pilot dataset: every dose is awaiting PICU consultant review.</b> Check each dose against your local formulary or a second reference before giving it.</li>
       <li>Doses are for children older than 1 month unless stated. Neonatal doses differ.</li>
@@ -292,40 +330,48 @@
   </div>
 </div>
 
-<div class="top">
-<header class="apphead">
-  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
-  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.3.2</span></small></h1>
-  <span class="hsp"></span>
-  <button class="hbtn" id="bTheme">Theme: Auto</button>
+<header class="bar" id="bar">
+  <div class="barin">
+    <button class="bback" id="bBack2" aria-label="Back to all drugs">‹</button>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
+    <div class="bt"><h1 id="bTitle">PICU Companion</h1><small>a PediaOS product · <span class="vbadge">v0.4.0</span></small></div>
+    <button class="wchip nowt" id="wChip" aria-controls="pt" aria-expanded="true"><b>Enter weight</b></button>
+    <button class="ibtn" id="bMenu" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="tabs" aria-label="Sections"><div class="tabl" role="tablist" aria-label="Sections">
+    <button class="tab on" role="tab" data-tab="drugs" id="t-drugs" aria-controls="p-drugs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></svg>Drugs</button>
+    <button class="tab" role="tab" data-tab="inf" id="t-inf" aria-controls="p-inf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M9 3v6l-4 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-4-9V3"/><path d="M7 14h10"/></svg>Infusions</button>
+    <button class="tab" role="tab" data-tab="resus" id="t-resus" aria-controls="p-resus"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/><path d="M3 12h5l2-3 3 6 2-3h6"/></svg>Resus</button>
+    <button class="tab" role="tab" data-tab="ref" id="t-ref" aria-controls="p-ref"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Reference</button>
+  </div></nav>
 </header>
 
-<section class="pt" aria-label="Patient">
-  <div class="ptrow">
-    <div class="fld wt"><label for="wt">Weight</label><div class="unitin"><input id="wt" type="number" inputmode="decimal" min="0.3" max="200" step="0.1" aria-describedby="ptSum"><span aria-hidden="true">kg</span></div></div>
-    <div class="fld"><label for="ageY">Age, years</label><input id="ageY" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="y"></div>
-    <div class="fld"><label for="ageM">months</label><input id="ageM" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="mo"></div>
-    <div class="fld ht"><label for="ht">Height, cm</label><input id="ht" type="number" inputmode="decimal" min="30" max="220" step="1" placeholder="opt."></div>
-    <div class="acts"><button class="estbtn" id="bEst" type="button">Estimate weight from age</button>
-    <button class="clrbtn" id="bClr" type="button">Clear patient</button></div>
+<section class="pt" id="pt" aria-label="Patient">
+  <div class="ptin">
+    <div class="ptrow">
+      <div class="fld wt"><label for="wt">Weight</label><div class="unitin"><input id="wt" type="number" inputmode="decimal" min="0.3" max="200" step="0.1" enterkeyhint="done" aria-describedby="ptSum"><span aria-hidden="true">kg</span></div></div>
+      <div class="fld"><label for="ageY">Age, years</label><input id="ageY" type="number" inputmode="numeric" min="0" max="25" step="1" placeholder="y" enterkeyhint="done"></div>
+      <div class="fld"><label for="ageM">months</label><input id="ageM" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="mo" enterkeyhint="done"></div>
+      <div class="fld ht"><label for="ht">Height, cm (for m² doses)</label><input id="ht" type="number" inputmode="decimal" min="30" max="220" step="1" placeholder="optional" enterkeyhint="done"></div>
+    </div>
+    <div class="ptfoot">
+      <div class="ptsum" id="ptSum" aria-live="polite">Enter the weight to calculate doses</div>
+      <button class="lnk" id="bEst" type="button">Estimate weight from age</button>
+      <button class="lnk" id="bHt" type="button">+ Height</button>
+      <button class="lnk red" id="bClr" type="button">Clear</button>
+      <button class="donebtn hidden" id="bDone" type="button">Done</button>
+    </div>
   </div>
-  <div class="ptsum" id="ptSum" aria-live="polite"><b style="color:var(--blue)">Enter the weight</b> to calculate doses</div>
-  <div class="ptwarn hidden" id="ptWarn" role="alert"></div>
 </section>
+<div class="ptwarn hidden" id="ptWarn" role="alert"><div id="ptWarnT"></div></div>
 
-<nav class="tabs" aria-label="Sections"><div class="tabl" role="tablist" aria-label="Sections">
-  <button class="tab on" role="tab" data-tab="drugs" id="t-drugs" aria-controls="p-drugs">Drugs</button>
-  <button class="tab" role="tab" data-tab="inf" id="t-inf" aria-controls="p-inf">Infusions</button>
-  <button class="tab" role="tab" data-tab="resus" id="t-resus" aria-controls="p-resus">Resus</button>
-  <button class="tab" role="tab" data-tab="ref" id="t-ref" aria-controls="p-ref">Reference</button>
-</div></nav>
-</div>
-
-<div class="strip" id="strip" role="region" aria-label="Current patient">
-  <button class="sback" id="sBack" aria-label="Back to all drugs">‹</button>
-  <div class="swt" id="sWt"></div>
-  <div class="sdrug" id="sDrug"></div>
-  <button class="sedit" id="sEdit">Change</button>
+<div class="menu hidden" id="menu" role="region" aria-label="Menu">
+  <div class="mh" id="thL">Theme</div>
+  <div class="seg" role="group" aria-labelledby="thL"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
+  <button class="mi red" id="mNew">New patient</button>
+  <div class="msep"></div>
+  <a class="mi" href="about.html">About</a><a class="mi" href="disclaimer.html">Disclaimer</a><a class="mi" href="privacy.html">Privacy</a><a class="mi" href="terms.html">Terms</a><a class="mi" href="https://pediaos.com">PediaOS</a>
+  <div class="mfoot">PICU Companion <span class="ver-txt">v0.4.0</span></div>
 </div>
 
 <main>
@@ -339,7 +385,6 @@
   </section>
 
   <section class="pane hidden" id="p-inf" role="tabpanel" aria-labelledby="t-inf">
-    <p style="margin:0 0 12px;color:var(--dim);font-size:14px">Edit the syringe to match your unit's standard; rates update as you type.</p>
     <div class="searchw"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input class="search" id="qi" type="search" placeholder="Filter infusions" autocomplete="off" aria-label="Filter infusions"></div>
     <div id="infList" style="margin-top:12px"></div>
   </section>
@@ -350,7 +395,7 @@
 
 <footer>
   <nav class="flinks" aria-label="About and legal"><a href="about.html">About</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://pediaos.com">PediaOS</a></nav>
-  PICU Companion <span class="ver-txt">v0.3.2</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
+  PICU Companion <span class="ver-txt">v0.4.0</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
   Pilot dataset awaiting consultant review. Not a substitute for clinical judgement or your local formulary.
 </footer>
 
@@ -358,7 +403,7 @@
 <script>
 (function(){
 'use strict';
-var VERSION = 'v0.3.2';
+var VERSION = 'v0.4.0';
 var $ = function(id){ return document.getElementById(id); };
 var DRUGS = window.DRUGS, CATS = window.CATS;
 var BYID = {}; DRUGS.forEach(function(d){ BYID[d.id] = d; });
@@ -407,9 +452,13 @@ function readPt(){
     s.push('<b>' + fmt(P.wt) + ' kg</b>');
     if(P.age != null) s.push('<b>' + ageTxt(P.age) + '</b>');
     var b = bsa(); s.push('BSA <b>' + b.v.toFixed(2) + ' m²</b>' + (b.est ? ' (from weight)' : ''));
-  } else s.push('<b style="color:var(--blue)">Enter the weight</b> to calculate doses' + (P.age != null ? ' · ' + ageTxt(P.age) : ''));
+  } else s.push('Enter the weight to calculate doses' + (P.age != null ? ' · ' + ageTxt(P.age) : ''));
   $('ptSum').innerHTML = s.join(' · ');
-  updateStrip();
+  $('bDone').classList.toggle('hidden', !P.wt);
+  $('bEst').classList.toggle('hidden', !!P.wt);
+  if(P.ht) $('pt').classList.add('ht-on');
+  $('bHt').classList.toggle('hidden', $('pt').classList.contains('ht-on'));
+  updateBar();
   var warn = '';
   if($('wt').value && !P.wt) warn = 'Weight must be between 0.3 and 200 kg.';
   else if(P.wt && P.age != null){
@@ -417,7 +466,7 @@ function readPt(){
     if(e && (P.wt > e * 1.8 || P.wt < e * 0.55)) warn = 'Check the weight: ' + fmt(P.wt) + ' kg is far from the expected ~' + fmt(e) + ' kg for ' + ageTxt(P.age) + '. A unit or decimal error?';
   }
   if(P.wt && P.wt > 40) warn = (warn ? warn + ' ' : '') + 'Over 40 kg: doses are capped at the adult maximum. Use ideal or adjusted weight in obesity where appropriate.';
-  $('ptWarn').textContent = warn; $('ptWarn').classList.toggle('hidden', !warn);
+  $('ptWarnT').textContent = warn; $('ptWarn').classList.toggle('hidden', !warn);
   renderAll();
 }
 function ageTxt(a){
@@ -535,6 +584,8 @@ function infUpdate(box, I){
   h += '<div class="ratew" tabindex="0" role="group" aria-label="Rate table, ' + esc(I.u) + ' to mL/h"><table class="rates"><tbody><tr><th scope="row">' + esc(I.u) + '</th>' + steps.map(function(d){ return '<td>' + fmt(d) + '</td>'; }).join('') + '</tr>';
   h += '<tr><th scope="row">mL/h</th>' + steps.map(function(d){ return '<td>' + fmt(d / r.per) + '</td>'; }).join('') + '</tr></tbody></table></div>';
   out.innerHTML = h;
+  var row = box.closest('.irow'), sm = row && row.querySelector('.infh .sum');
+  if(sm) sm.outerHTML = infSum(I, key);
   infConvert(box, I, r, null);
 }
 // two-way converter: typing a dose fills the rate and vice versa
@@ -606,7 +657,7 @@ function renderDetail(){
   if(!d){ return; }
   var h = '<button class="obtn back" id="bBack">‹ All drugs</button><div class="card"><div class="dh"><h2>' + esc(d.n) + '</h2>' + (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</div>';
   h += '<div class="form">' + esc(d.form || '') + '</div><div class="status">';
-  h += '<span class="forwt">' + (P.wt ? 'For ' + fmt(P.wt) + ' kg' + (P.age != null ? ' · ' + ageTxt(P.age) : '') : '<span style="color:var(--red)">No weight: per-kg doses only</span>') + '</span>';
+  if(!P.wt) h += '<span class="forwt" style="color:var(--red)">No weight: per-kg doses only</span>';
   h += d.rev ? '<span class="ver">Reviewed: ' + esc(d.rev) + '</span>' : '<span class="unv">Unreviewed: verify before use</span>';
   h += '</div>';
   if(d.doses && d.doses.length){ h += '<h3>Doses</h3>'; d.doses.forEach(function(L, i){ h += lineHTML(L, d.id + '#d' + i); }); }
@@ -619,7 +670,7 @@ function renderDetail(){
 }
 function closeDetail(){
   document.body.classList.remove('detail-open');
-  updateStrip();
+  updateBar();
   history.replaceState(null, '', location.pathname);
   var b = $('list').querySelector('.li.on'); if(b) b.scrollIntoView({ block:'center' });
 }
@@ -628,23 +679,39 @@ function pick(id, push){
   sel = id; renderList(); renderDetail();
   if(push !== false) history.replaceState(null, '', '#' + id);
   document.body.classList.add('detail-open');
+  if(P.wt) setPt(false);
   if(window.innerWidth < 700) window.scrollTo(0, 0);
-  updateStrip();
+  updateBar();
 }
 
 /* ---------- infusions tab ---------- */
+var infOpen = {};
+function infSum(I, key){
+  if(!P.wt) return '<span class="sum dim">Standard ' + esc(I.prep.kg ? fmt(I.prep.kg) + ' ' + I.prep.u + '/kg in ' + I.prep.vol + ' mL' : fmt(I.prep.conc) + ' ' + I.prep.u + '/mL') + '</span>';
+  var r = infCalc(I, infState[key] || (infState[key] = infDefault(I)));
+  return r ? '<span class="sum">1 mL/h = ' + fmt(r.per) + ' ' + esc(I.u) + '</span>' : '<span class="sum dim">Set the syringe</span>';
+}
 function renderInf(){
   var q = $('qi').value.trim().toLowerCase(), h = '';
   DRUGS.forEach(function(d){
     if(!d.inf || !d.inf.length) return;
     if(q && (d.n + ' ' + (d.aka || '') + ' ' + d.inf.map(function(I){ return I.i; }).join(' ')).toLowerCase().indexOf(q) < 0) return;
-    h += '<div class="card"><div class="dh"><h2 style="font-size:18px">' + esc(d.n) + '</h2>' + (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</div>';
-    d.inf.forEach(function(I, i){ h += infHTML(I, d.id + '#i' + i); });
-    h += '</div>';
+    d.inf.forEach(function(I, i){
+      var key = d.id + '#i' + i, open = !!infOpen[key], uid = 'ir-' + key.replace(/[^a-z0-9]/gi, '-');
+      h += '<div class="irow"><button class="infh" data-k="' + key + '" aria-expanded="' + open + '" aria-controls="' + uid + '">' +
+        '<span class="nm">' + esc(d.n) + (d.aka ? '<span>' + esc(d.aka) + '</span>' : '') + '</span>' +
+        '<span class="ix">' + esc(I.i) + '</span>' + infSum(I, key) + '<span class="chev" aria-hidden="true">›</span></button>' +
+        '<div id="' + uid + '"' + (open ? '' : ' hidden') + '>' + (open ? infHTML(I, key) : '') + '</div></div>';
+    });
   });
-  $('infList').innerHTML = h;
+  $('infList').innerHTML = h ? '<div class="ilist">' + h + '</div>' : '<p class="count">No infusion matches “' + esc(q) + '”.</p>';
   wireInf($('infList'));
 }
+$('infList').addEventListener('click', function(e){
+  var b = e.target.closest('.infh'); if(!b) return;
+  var k = b.getAttribute('data-k'); infOpen[k] = !infOpen[k]; renderInf();
+  var nb = $('infList').querySelector('.infh[data-k="' + k + '"]'); if(nb) nb.focus();
+});
 
 /* ---------- resus tab ---------- */
 var RESUS = [
@@ -724,32 +791,44 @@ function renderRef(){
   $('ref').innerHTML = h;
 }
 
-/* ---------- sticky patient strip ---------- */
+/* ---------- app bar, patient panel, menu ---------- */
 var TABNAME = { drugs:'Drugs', inf:'Infusions', resus:'Resus', ref:'Reference' };
-function updateStrip(){
-  var st = $('strip'); if(!st) return;
-  st.classList.toggle('nowt', !P.wt);
-  $('sWt').innerHTML = P.wt
-    ? '<b>' + fmt(P.wt) + ' kg</b><span>' + (P.age != null ? ageTxt(P.age) + ' · ' : '') + 'BSA ' + bsa().v.toFixed(2) + ' m²</span>'
-    : '<b>No weight</b>';
-  var name = (tab === 'drugs' && sel && BYID[sel] && (document.body.classList.contains('detail-open') || window.innerWidth >= 700)) ? BYID[sel].n : TABNAME[tab];
-  $('sDrug').textContent = name || '';
-  $('sEdit').textContent = P.wt ? 'Change' : 'Enter weight';
+function updateBar(){
+  var c = $('wChip');
+  c.classList.toggle('nowt', !P.wt);
+  c.innerHTML = P.wt ? '<b>' + fmt(P.wt) + ' kg</b>' + (P.age != null ? '<span>' + ageTxt(P.age) + '</span>' : '') : '<b>Enter weight</b>';
+  c.setAttribute('aria-label', (P.wt ? 'Patient ' + fmt(P.wt) + ' kg' + (P.age != null ? ', ' + ageTxt(P.age) : '') : 'No weight entered') + '. Edit patient');
+  var det = tab === 'drugs' && sel && BYID[sel] && document.body.classList.contains('detail-open') && window.innerWidth < 700;
+  $('bTitle').textContent = det ? BYID[sel].n : 'PICU Companion';
 }
-function watchStrip(){
-  var row = document.querySelector('.ptrow'), st = $('strip');
-  if(!('IntersectionObserver' in window)) return;
-  new IntersectionObserver(function(en){
-    var off = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
-    st.classList.toggle('show', off);
-    st.setAttribute('aria-hidden', off ? 'false' : 'true');
-  }, { threshold:0 }).observe(row);
+function setPt(open, focus){
+  if(!open && !P.wt) return;                       // never hide the form while there is no weight
+  $('pt').classList.toggle('closed', !open);
+  $('wChip').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open && focus){ window.scrollTo(0, 0); $('wt').focus({ preventScroll:true }); $('wt').select(); }
 }
-$('sEdit').addEventListener('click', function(){
-  window.scrollTo({ top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  setTimeout(function(){ $('wt').focus({ preventScroll:true }); $('wt').select(); }, 250);
+$('wChip').addEventListener('click', function(){
+  var closed = $('pt').classList.contains('closed');
+  if(closed) setPt(true, true); else if(P.wt) setPt(false); else $('wt').focus();
 });
-$('sBack').addEventListener('click', function(){ closeDetail(); });
+$('bDone').addEventListener('click', function(){ setPt(false); $('wChip').focus(); });
+$('bHt').addEventListener('click', function(){ $('pt').classList.add('ht-on'); $('bHt').classList.add('hidden'); $('ht').focus(); });
+['wt','ageY','ageM','ht'].forEach(function(id){ $(id).addEventListener('keydown', function(e){ if(e.key === 'Enter' && P.wt){ e.preventDefault(); $(id).blur(); setPt(false); } }); });
+$('bBack2').addEventListener('click', function(){ closeDetail(); });
+
+function menuOpen(on){
+  $('menu').classList.toggle('hidden', !on);
+  $('bMenu').setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(on) $('menu').querySelector('button').focus();
+}
+$('bMenu').addEventListener('click', function(e){ e.stopPropagation(); menuOpen($('menu').classList.contains('hidden')); });
+document.addEventListener('click', function(e){ if(!$('menu').classList.contains('hidden') && !e.target.closest('#menu')) menuOpen(false); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('menu').classList.contains('hidden')){ menuOpen(false); $('bMenu').focus(); } });
+$('mNew').addEventListener('click', function(){ menuOpen(false); clearPt(); });
+
+/* hide the bottom tab bar while the keyboard is up */
+document.addEventListener('focusin', function(e){ if(e.target.matches('input, textarea')) document.body.classList.add('kb'); });
+document.addEventListener('focusout', function(){ document.body.classList.remove('kb'); });
 
 /* ---------- tabs, theme, wiring ---------- */
 var tab = 'drugs';
@@ -757,7 +836,8 @@ function showTab(t){
   tab = t;
   document.querySelectorAll('.tab').forEach(function(b){ var on = b.getAttribute('data-tab') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
   ['drugs','inf','resus','ref'].forEach(function(x){ $('p-' + x).classList.toggle('hidden', x !== t); });
-  updateStrip();
+  if(P.wt) setPt(false);
+  updateBar();
   renderAll();
 }
 function renderAll(){
@@ -770,9 +850,9 @@ var THEMES = ['auto','light','dark'], theme = store('picuTheme') || 'auto';
 function applyTheme(){
   var dark = theme === 'dark' || (theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.body.classList.toggle('dark', dark);
-  $('bTheme').textContent = 'Theme: ' + theme.charAt(0).toUpperCase() + theme.slice(1);
+  document.querySelectorAll('.seg [data-th]').forEach(function(b){ var on = b.getAttribute('data-th') === theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
 }
-$('bTheme').addEventListener('click', function(){ theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; store('picuTheme', theme); applyTheme(); });
+document.querySelector('.seg').addEventListener('click', function(e){ var t = e.target.getAttribute('data-th'); if(!t) return; theme = t; store('picuTheme', theme); applyTheme(); });
 if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addListener(applyTheme);
 applyTheme();
 
@@ -792,7 +872,8 @@ $('bEst').addEventListener('click', function(){
   if(!e){ alert('Weight estimation formulas cover 0–12 years. Weigh the child.'); return; }
   $('wt').value = Math.round(e * 10) / 10; infState = {}; readPt();
 });
-$('bClr').addEventListener('click', function(){ ['wt','ageY','ageM','ht'].forEach(function(id){ $(id).value = ''; }); infState = {}; readPt(); $('wt').focus(); });
+function clearPt(){ ['wt','ageY','ageM','ht'].forEach(function(id){ $(id).value = ''; }); infState = {}; $('pt').classList.remove('ht-on'); readPt(); setPt(true, true); }
+$('bClr').addEventListener('click', clearPt);
 $('q').addEventListener('input', renderList);
 $('qi').addEventListener('input', renderInf);
 $('cats').addEventListener('click', function(e){ var c = e.target.getAttribute('data-c'); if(c === null) return; cat = c || null; renderCats(); renderList(); });
@@ -806,7 +887,7 @@ $('q').addEventListener('keydown', function(e){
 });
 
 /* disclaimer gate: once per version */
-var BG = ['.top', '#strip', 'main', 'footer'];
+var BG = ['.bar', '#pt', '#ptWarn', '#menu', 'main', 'footer'];
 function gateInert(on){ BG.forEach(function(q){ var e = document.querySelector(q); if(e){ if(on) e.setAttribute('inert', ''); else e.removeAttribute('inert'); } }); }
 if(store('picuAck') === VERSION) $('gate').classList.add('hidden');
 else { gateInert(true); $('gateOk').focus(); }
@@ -819,7 +900,7 @@ $('gate').addEventListener('keydown', function(e){
 $('gateOk').addEventListener('click', function(){ store('picuAck', VERSION); $('gate').classList.add('hidden'); gateInert(false); $('wt').focus(); });
 
 $('quick').innerHTML = ['adrenaline','noradrenaline','midazolam','fentanyl','ketamine','morphine','rocuronium','levetiracetam','salbutamol','ceftriaxone','vancomycin','furosemide'].map(function(id){ return '<button class="chip" data-go="' + id + '">' + esc(BYID[id].n) + '</button>'; }).join('');
-renderCats(); showTab('drugs'); readPt(); watchStrip(); document.body.classList.add("ready");
+renderCats(); showTab('drugs'); readPt(); document.body.classList.add("ready");
 var h0 = decodeURIComponent(location.hash.slice(1)); if(BYID[h0]) pick(h0, false);
 })();
 </script>
