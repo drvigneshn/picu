@@ -47,7 +47,7 @@
   /* ── app bar: logo/title, weight chip, menu. Sticky at every width ── */
   .bar{position:sticky; top:0; z-index:40; background:#0b1f3a; color:#fff; padding-top:env(safe-area-inset-top)}
   body.dark .bar{background:#0d1626}
-  .barin{display:flex; align-items:center; gap:8px; height:56px; padding:0 8px 0 12px; max-width:1200px; margin:0 auto}
+  .barin{display:flex; align-items:center; gap:8px; height:56px; padding:0 16px; max-width:1200px; margin:0 auto}
   .logo{width:30px; height:30px; flex:none}
   .bt{min-width:0; flex:1; line-height:1.2}
   .bt h1{margin:0; font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -67,8 +67,8 @@
 
   /* tabs: under the bar from 700px, a bottom bar on phones */
   .tabs{background:var(--card); border-bottom:1px solid var(--line); color:var(--txt)}
-  .tabl{display:flex; max-width:1200px; margin:0 auto; padding:0 8px}
-  .tab{min-height:46px; padding:0 16px; border:none; border-bottom:3px solid transparent; background:none; color:var(--dim); white-space:nowrap; font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px}
+  .tabl{display:flex; gap:26px; max-width:1200px; margin:0 auto; padding:0 16px}
+  .tab{min-height:46px; padding:0; border:none; border-bottom:3px solid transparent; background:none; color:var(--dim); white-space:nowrap; font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px}
   .tab svg{width:22px; height:22px; display:none}
   .tab:hover{color:var(--txt)}
   .tab.on{color:var(--blue); border-bottom-color:var(--blue)}
@@ -77,6 +77,8 @@
   .pt{background:var(--card); border-bottom:1px solid var(--line)}
   .pt.closed{display:none}
   .ptin{max-width:1200px; margin:0 auto; padding:12px 16px 12px}
+  /* wide screens: fields and links on one line */
+  @media (min-width:900px){ .ptin{display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap} .ptfoot{flex:1; margin:0; min-height:48px} .ptsum{flex:1 1 auto; align-self:center} }
   .ptrow{display:grid; grid-template-columns:170px 100px 100px 110px; gap:10px; align-items:end}
   .fld{display:flex; flex-direction:column; gap:4px; min-width:0}
   .fld label{font-size:12px; font-weight:600; color:var(--dim); letter-spacing:.2px; line-height:16px}
@@ -285,6 +287,7 @@
   /* ── phone ── */
   @media (max-width:699px){
     .ptin{padding:12px 12px 10px}
+    .barin{padding:0 8px 0 12px}
     .ptrow{grid-template-columns:1.5fr 1fr 1fr; gap:8px}
     .fld.ht{grid-column:1 / -1}
     .bt small{display:none}
@@ -294,7 +297,7 @@
     body.detail-open #p-drugs{padding-top:0}
     /* bottom tab bar, thumb reach */
     .tabs{position:fixed; left:0; right:0; bottom:0; z-index:40; border-bottom:none; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom)}
-    .tabl{padding:0}
+    .tabl{padding:0; gap:0}
     .tab{flex:1; flex-direction:column; justify-content:center; gap:2px; min-height:58px; padding:4px 2px 2px; font-size:12px; border-bottom:none; border-top:3px solid transparent}
     .tab svg{display:block}
     .tab.on{border-top-color:var(--blue)}
@@ -317,7 +320,7 @@
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="box">
     <h2 id="gateT">Before you use PICU Companion</h2>
-    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.4.0</b>.</p>
+    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.4.1</b>.</p>
     <ul>
       <li><b>Pilot dataset: every dose is awaiting PICU consultant review.</b> Check each dose against your local formulary or a second reference before giving it.</li>
       <li>Doses are for children older than 1 month unless stated. Neonatal doses differ.</li>
@@ -334,7 +337,7 @@
   <div class="barin">
     <button class="bback" id="bBack2" aria-label="Back to all drugs">‹</button>
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
-    <div class="bt"><h1 id="bTitle">PICU Companion</h1><small>a PediaOS product · <span class="vbadge">v0.4.0</span></small></div>
+    <div class="bt"><h1 id="bTitle">PICU Companion</h1><small>a PediaOS product · <span class="vbadge">v0.4.1</span></small></div>
     <button class="wchip nowt" id="wChip" aria-controls="pt" aria-expanded="true"><b>Enter weight</b></button>
     <button class="ibtn" id="bMenu" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -371,7 +374,7 @@
   <button class="mi red" id="mNew">New patient</button>
   <div class="msep"></div>
   <a class="mi" href="about.html">About</a><a class="mi" href="disclaimer.html">Disclaimer</a><a class="mi" href="privacy.html">Privacy</a><a class="mi" href="terms.html">Terms</a><a class="mi" href="https://pediaos.com">PediaOS</a>
-  <div class="mfoot">PICU Companion <span class="ver-txt">v0.4.0</span></div>
+  <div class="mfoot">PICU Companion <span class="ver-txt">v0.4.1</span></div>
 </div>
 
 <main>
@@ -395,7 +398,7 @@
 
 <footer>
   <nav class="flinks" aria-label="About and legal"><a href="about.html">About</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://pediaos.com">PediaOS</a></nav>
-  PICU Companion <span class="ver-txt">v0.4.0</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
+  PICU Companion <span class="ver-txt">v0.4.1</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
   Pilot dataset awaiting consultant review. Not a substitute for clinical judgement or your local formulary.
 </footer>
 
@@ -403,7 +406,7 @@
 <script>
 (function(){
 'use strict';
-var VERSION = 'v0.4.0';
+var VERSION = 'v0.4.1';
 var $ = function(id){ return document.getElementById(id); };
 var DRUGS = window.DRUGS, CATS = window.CATS;
 var BYID = {}; DRUGS.forEach(function(d){ BYID[d.id] = d; });
