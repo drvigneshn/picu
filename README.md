@@ -2,7 +2,7 @@
 
 Weight-based paediatric intensive care drug doses for clinicians: 125 drugs, bolus doses with
 volumes and maximum caps, infusion calculator (editable dilution → mL/h tables), a weight-specific
-resuscitation sheet, reference tables, and a consultant **review mode** with export.
+resuscitation sheet and reference tables.
 
 **Pilot dataset — every dose is awaiting PICU consultant review. Verify against your local
 formulary before use.** Not a substitute for clinical judgement.

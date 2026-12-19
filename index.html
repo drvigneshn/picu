@@ -14,7 +14,7 @@
   /* ── tokens ─────────────────────────────────────────── */
   :root{
     --bg:#f1f3f7; --card:#fff; --card2:#f5f7fa; --line:#dde2ea; --line2:#c9d1dc;
-    --red:#d92d3c; --amber:#94600a; --green:#12855f; --blue:#1668c4; --violet:#6d28d9;
+    --red:#d92d3c; --amber:#94600a; --green:#12855f; --blue:#1668c4;
     --txt:#141b26; --dim:#5b6678;
     --on-blue:#fff; --on-green:#fff; --red-fill:#d92d3c; --on-red:#fff;
     --amber-bg:#fff4e0; --blue-bg:#eaf2fd; --green-bg:#e6f5ef; --red-bg:#fdecee;
@@ -24,7 +24,7 @@
   }
   body.dark{
     --bg:#0a101c; --card:#121b2e; --card2:#18233a; --line:#24324f; --line2:#33456a;
-    --red:#ff6b78; --amber:#ffb020; --green:#2ed573; --blue:#6cb6ff; --violet:#a99bff;
+    --red:#ff6b78; --amber:#ffb020; --green:#2ed573; --blue:#6cb6ff;
     --txt:#eef2fb; --dim:#9aaac8;
     --on-blue:#04162e; --on-green:#04240f;
     --amber-bg:#2e2410; --blue-bg:#132a4d; --green-bg:#0f2d22; --red-bg:#3a1520;
@@ -55,7 +55,6 @@
   .hsp{flex:1}
   .hbtn{min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:transparent; font-size:13px; color:var(--dim)}
   .hbtn:hover{color:var(--txt); border-color:var(--line2)}
-  .rvpill{min-height:44px; padding:0 14px; border:1px solid var(--violet); border-radius:999px; background:transparent; color:var(--violet); font-size:13px; font-weight:600}
 
   /* patient */
   .pt{padding:6px 16px 10px}
@@ -130,8 +129,6 @@
   .li > span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .li .nm{font-weight:600}
   .li .ak{font-size:13px; color:var(--dim); margin-left:6px}
-  .li .rv{margin-left:auto; font-size:12px; color:var(--dim); white-space:nowrap}
-  .li .rv.done{color:var(--green)}
   .count{font-size:13px; color:var(--dim); margin:0 2px 8px}
   .count:empty{display:none}
   .linkbtn{border:none; background:none; color:var(--blue); text-decoration:underline; padding:0; font-size:inherit}
@@ -239,19 +236,10 @@
   .row .amt small{display:block; font-size:12px; color:var(--dim); font-weight:500}
   @media (min-width:900px){ .resusgrid{display:grid; grid-template-columns:1fr 1.4fr; gap:16px; align-items:start} .resusgrid > .card{margin:0} }
 
-  /* review */
-  .rvbar{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center}
-  .rvb{min-height:44px; padding:0 12px; border:1px solid var(--line2); border-radius:var(--r-sm); background:var(--card); font-size:13px; font-weight:600}
-  .rvb.ok.on{background:var(--green); border-color:var(--green); color:var(--on-green)}
-  .rvb.chg.on{background:var(--red-fill); border-color:var(--red-fill); color:var(--on-red)}
-  .rvnote{width:100%; min-height:64px; border:1px solid var(--line2); border-radius:var(--r-sm); background:var(--card); padding:10px; margin-top:6px}
-  .prog{height:10px; background:var(--card2); border-radius:999px; overflow:hidden; border:1px solid var(--line)}
-  .prog i{display:block; height:100%; background:var(--green)}
   .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0}
   .pbtn{min-height:48px; padding:0 18px; border:1px solid var(--blue); border-radius:var(--r-sm); background:var(--blue); color:var(--on-blue); font-weight:700}
   .obtn{min-height:44px; padding:0 16px; border:1px solid var(--line2); border-radius:var(--r-sm); background:var(--card); font-weight:600}
-  .dbtn{min-height:44px; padding:0 16px; border:1px solid var(--red); border-radius:var(--r-sm); background:transparent; color:var(--red); font-weight:600}
-  .txt{width:100%; height:48px; border:1px solid var(--line2); border-radius:var(--r-sm); background:var(--card); padding:0 12px; max-width:380px}
+
 
   /* gate */
   .gate{position:fixed; inset:0; z-index:100; background:rgba(10,16,28,.6); display:flex; align-items:center; justify-content:center; padding:16px}
@@ -291,7 +279,7 @@
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="box">
     <h2 id="gateT">Before you use PICU Companion</h2>
-    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.3.1</b>.</p>
+    <p style="font-size:14px;margin:0 0 6px">This is a decision-support tool for trained clinicians. Version <b class="ver-txt">v0.3.2</b>.</p>
     <ul>
       <li><b>Pilot dataset: every dose is awaiting PICU consultant review.</b> Check each dose against your local formulary or a second reference before giving it.</li>
       <li>Doses are for children older than 1 month unless stated. Neonatal doses differ.</li>
@@ -307,9 +295,8 @@
 <div class="top">
 <header class="apphead">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1668c4"/><rect x="27" y="12" width="10" height="40" rx="3" fill="#fff"/><rect x="12" y="27" width="40" height="10" rx="3" fill="#fff"/><circle cx="47" cy="47" r="9" fill="#d92d3c"/></svg>
-  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.3.1</span></small></h1>
+  <h1>PICU Companion<small>a <a href="https://pediaos.com">PediaOS</a> product <span class="vbadge">v0.3.2</span></small></h1>
   <span class="hsp"></span>
-  <button class="rvpill hidden" id="bReview" aria-pressed="true">Review mode on · turn off</button>
   <button class="hbtn" id="bTheme">Theme: Auto</button>
 </header>
 
@@ -331,7 +318,6 @@
   <button class="tab" role="tab" data-tab="inf" id="t-inf" aria-controls="p-inf">Infusions</button>
   <button class="tab" role="tab" data-tab="resus" id="t-resus" aria-controls="p-resus">Resus</button>
   <button class="tab" role="tab" data-tab="ref" id="t-ref" aria-controls="p-ref">Reference</button>
-  <button class="tab" role="tab" data-tab="review" id="t-review" aria-controls="p-review">Review</button>
 </div></nav>
 </div>
 
@@ -360,12 +346,11 @@
 
   <section class="pane hidden" id="p-resus" role="tabpanel" aria-labelledby="t-resus"><div id="resus"></div></section>
   <section class="pane hidden" id="p-ref" role="tabpanel" aria-labelledby="t-ref"><div id="ref"></div></section>
-  <section class="pane hidden" id="p-review" role="tabpanel" aria-labelledby="t-review"><div id="review"></div></section>
 </main>
 
 <footer>
   <nav class="flinks" aria-label="About and legal"><a href="about.html">About</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://pediaos.com">PediaOS</a></nav>
-  PICU Companion <span class="ver-txt">v0.3.1</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
+  PICU Companion <span class="ver-txt">v0.3.2</span> · a <a href="https://pediaos.com">PediaOS</a> product · created by Dr Vignesh N<br>
   Pilot dataset awaiting consultant review. Not a substitute for clinical judgement or your local formulary.
 </footer>
 
@@ -373,7 +358,7 @@
 <script>
 (function(){
 'use strict';
-var VERSION = 'v0.3.1';
+var VERSION = 'v0.3.2';
 var $ = function(id){ return document.getElementById(id); };
 var DRUGS = window.DRUGS, CATS = window.CATS;
 var BYID = {}; DRUGS.forEach(function(d){ BYID[d.id] = d; });
@@ -495,7 +480,7 @@ function lineHTML(L, key){
     else if(sub) h += '<div class="s">' + esc(sub) + '</div>';
   }
   if(L.n) h += '<div class="nt">' + esc(L.n) + '</div>';
-  h += reviewHTML(key) + '</div>';
+  h += '</div>';
   return h;
 }
 
@@ -527,7 +512,7 @@ function infHTML(I, key){
       '<input type="number" inputmode="decimal" step="any" data-c="rate" aria-label="Rate, mL/h"><span class="u">mL/h</span></div>';
   }
   if(I.n) h += '<div class="nt">' + esc(I.n) + '</div>';
-  h += reviewHTML(key) + '</div>';
+  h += '</div>';
   return h;
 }
 function infCalc(I, st){
@@ -588,51 +573,8 @@ function infByKey(key){
   var m = p[1].match(/^i(\d+)$/); return m && d.inf ? d.inf[+m[1]] : null;
 }
 
-/* ---------- review mode ---------- */
-var RV_KEY = 'picuReview_v1';
-var RV = (function(){ try{ return JSON.parse(store(RV_KEY)) || { by:'', items:{} }; }catch(e){ return { by:'', items:{} }; } })();
-var reviewOn = store('picuReviewOn') === '1';
-function saveRV(){ store(RV_KEY, JSON.stringify(RV)); }
-function allKeys(d){
-  var k = [];
-  (d.doses || []).forEach(function(_, i){ k.push(d.id + '#d' + i); });
-  (d.inf || []).forEach(function(_, i){ k.push(d.id + '#i' + i); });
-  return k;
-}
-function drugRV(d){
-  var k = allKeys(d), ok = 0, chg = 0;
-  k.forEach(function(x){ var r = RV.items[x]; if(r && r.s === 'ok') ok++; if(r && r.s === 'chg') chg++; });
-  return { total:k.length, ok:ok, chg:chg };
-}
-function reviewHTML(key){
-  if(!reviewOn) return '';
-  var r = RV.items[key] || {};
-  return '<div class="rvbar" data-rk="' + key + '"><button class="rvb ok' + (r.s === 'ok' ? ' on' : '') + '" data-s="ok">✓ Correct</button>' +
-    '<button class="rvb chg' + (r.s === 'chg' ? ' on' : '') + '" data-s="chg">✎ Needs change</button>' +
-    (r.at ? '<span class="s" style="font-size:12px;color:var(--dim)">' + esc(r.by || '') + ' ' + esc(r.at.slice(0,10)) + '</span>' : '') +
-    '<textarea class="rvnote' + (r.s === 'chg' || r.n ? '' : ' hidden') + '" placeholder="What should it say? (dose, max, interval, note)">' + esc(r.n || '') + '</textarea></div>';
-}
-function wireReview(root){
-  root.querySelectorAll('.rvbar').forEach(function(bar){
-    var key = bar.getAttribute('data-rk');
-    bar.addEventListener('click', function(e){
-      var s = e.target.getAttribute('data-s'); if(!s) return;
-      var r = RV.items[key] || {};
-      r.s = r.s === s ? null : s; r.by = RV.by; r.at = new Date().toISOString();
-      if(!r.s && !r.n) delete RV.items[key]; else RV.items[key] = r;
-      saveRV();
-      bar.querySelector('.ok').classList.toggle('on', r.s === 'ok');
-      bar.querySelector('.chg').classList.toggle('on', r.s === 'chg');
-      bar.querySelector('.rvnote').classList.toggle('hidden', !(r.s === 'chg' || r.n));
-      if(r.s === 'chg') bar.querySelector('.rvnote').focus();
-      renderList();
-    });
-    bar.querySelector('.rvnote').addEventListener('input', function(e){
-      var r = RV.items[key] || { s:'chg' }; r.n = e.target.value; r.by = RV.by; r.at = new Date().toISOString();
-      RV.items[key] = r; saveRV();
-    });
-  });
-}
+/* old review-mode data from earlier versions: clear it */
+try{ localStorage.removeItem('picuReview_v1'); localStorage.removeItem('picuReviewOn'); }catch(e){}
 
 /* ---------- drugs tab ---------- */
 var sel = null, cat = null;
@@ -652,10 +594,8 @@ function renderList(){
   var q = $('q').value.trim(), h = '', n = 0;
   DRUGS.forEach(function(d){
     if(!matches(d, q)) return; n++;
-    var rv = reviewOn ? drugRV(d) : null;
     h += '<button class="li' + (sel === d.id ? ' on' : '') + '" data-id="' + d.id + '"><span><span class="nm">' + esc(d.n) + '</span>' +
-      (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</span>' +
-      (rv ? '<span class="rv' + (rv.ok + rv.chg === rv.total ? ' done' : '') + '">' + (rv.ok + rv.chg) + '/' + rv.total + (rv.chg ? ' · ' + rv.chg + ' ✎' : '') + '</span>' : '') + '</button>';
+      (d.aka ? '<span class="ak">' + esc(d.aka) + '</span>' : '') + '</span></button>';
   });
   $('list').innerHTML = h;
   $('cnt').innerHTML = n ? (q || cat ? n + ' of ' + DRUGS.length + ' drugs' : '') : 'No drug matches “' + esc(q) + '”' + (cat ? ' in ' + esc(CATS[cat]) : '') + '. Try another name, e.g. “epinephrine”' + (cat ? ', or <button class="linkbtn" id="clrCat">search all categories</button>' : '') + '.';
@@ -674,7 +614,7 @@ function renderDetail(){
   if(d.note) h += '<div class="note">' + esc(d.note) + '</div>';
   h += '</div>';
   el.innerHTML = h;
-  wireInf(el); wireReview(el);
+  wireInf(el);
   $('bBack').addEventListener('click', closeDetail);
 }
 function closeDetail(){
@@ -703,7 +643,7 @@ function renderInf(){
     h += '</div>';
   });
   $('infList').innerHTML = h;
-  wireInf($('infList')); wireReview($('infList'));
+  wireInf($('infList'));
 }
 
 /* ---------- resus tab ---------- */
@@ -784,55 +724,8 @@ function renderRef(){
   $('ref').innerHTML = h;
 }
 
-/* ---------- review tab ---------- */
-function renderReview(){
-  var tot = 0, ok = 0, chg = 0, lines = [];
-  DRUGS.forEach(function(d){ var r = drugRV(d); tot += r.total; ok += r.ok; chg += r.chg; });
-  Object.keys(RV.items).forEach(function(k){ var r = RV.items[k]; if(r.s === 'chg' || r.n) lines.push(k); });
-  var pct = tot ? Math.round((ok + chg) / tot * 100) : 0;
-  var h = '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">Consultant review</h2>';
-  h += '<p style="font-size:14px;margin:0 0 8px">Every dose in this pilot is unverified. Turn on Review mode, open each drug, and mark every line <b>✓ Correct</b> or <b>✎ Needs change</b> with what it should say. Your marks are saved on this device only; export them to send back.</p>';
-  h += '<div class="fld" style="margin:8px 0"><label for="rvBy">Reviewer name</label><input class="txt" id="rvBy" value="' + esc(RV.by) + '" placeholder="e.g. Dr A. Kumar, PICU"></div>';
-  h += '<div class="btnrow"><button class="pbtn" id="rvToggle">' + (reviewOn ? 'Turn review mode off' : 'Turn review mode on') + '</button></div>';
-  h += '<div class="prog" role="progressbar" aria-label="Review progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>';
-  h += '<p style="font-size:14px">' + (ok + chg) + ' of ' + tot + ' dose lines reviewed (' + pct + '%) · <b style="color:var(--green)">' + ok + ' correct</b> · <b style="color:var(--red)">' + chg + ' need change</b></p>';
-  h += '<div class="btnrow"><button class="obtn" id="rvExport">Download review file</button><button class="obtn" id="rvCopy">Copy changes as text</button><button class="dbtn" id="rvClear">Clear all marks</button></div>';
-  if(lines.length){
-    h += '<h3>Changes requested</h3><table><tbody>';
-    lines.forEach(function(k){ var p = k.split('#'), d = BYID[p[0]], L = lineOf(k), r = RV.items[k];
-      h += '<tr><td><a href="#' + p[0] + '" data-go="' + p[0] + '">' + esc(d ? d.n : p[0]) + '</a><br><span style="font-size:12px;color:var(--dim)">' + esc(L ? L.i : '') + '</span></td><td>' + esc(r.n || '(no note)') + '</td></tr>'; });
-    h += '</tbody></table>';
-  }
-  h += '</div>';
-  $('review').innerHTML = h;
-  $('rvBy').addEventListener('input', function(e){ RV.by = e.target.value; saveRV(); });
-  $('rvToggle').addEventListener('click', function(){ setReview(!reviewOn); });
-  $('rvExport').addEventListener('click', function(){
-    var blob = new Blob([JSON.stringify({ app:'PICU Companion', version:VERSION, exported:new Date().toISOString(), reviewer:RV.by, items:RV.items }, null, 2)], { type:'application/json' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'picu-companion-review-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-  });
-  $('rvCopy').addEventListener('click', function(){
-    var t = 'PICU Companion ' + VERSION + ' review by ' + (RV.by || '(name)') + '\n\n';
-    lines.forEach(function(k){ var d = BYID[k.split('#')[0]], L = lineOf(k); t += '• ' + (d ? d.n : k) + ': ' + (L ? L.i : '') + '\n  → ' + (RV.items[k].n || '(no note)') + '\n'; });
-    t += '\nReviewed ' + (ok + chg) + ' of ' + tot + ' lines; ' + ok + ' correct, ' + chg + ' need change.';
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ $('rvCopy').textContent = 'Copied'; }, function(){ prompt('Copy this text:', t); });
-  });
-  $('rvClear').addEventListener('click', function(){ if(confirm('Clear all review marks on this device?')){ RV.items = {}; saveRV(); renderAll(); } });
-}
-function lineOf(k){
-  var p = k.split('#'), d = BYID[p[0]]; if(!d) return null;
-  var m = p[1].match(/^([di])(\d+)$/); if(!m) return null;
-  return m[1] === 'd' ? (d.doses || [])[+m[2]] : (d.inf || [])[+m[2]];
-}
-function setReview(on){
-  reviewOn = on; store('picuReviewOn', on ? '1' : '0');
-  $('bReview').classList.toggle('hidden', !on);
-  renderAll();
-}
-
 /* ---------- sticky patient strip ---------- */
-var TABNAME = { drugs:'Drugs', inf:'Infusions', resus:'Resus', ref:'Reference', review:'Review' };
+var TABNAME = { drugs:'Drugs', inf:'Infusions', resus:'Resus', ref:'Reference' };
 function updateStrip(){
   var st = $('strip'); if(!st) return;
   st.classList.toggle('nowt', !P.wt);
@@ -863,7 +756,7 @@ var tab = 'drugs';
 function showTab(t){
   tab = t;
   document.querySelectorAll('.tab').forEach(function(b){ var on = b.getAttribute('data-tab') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
-  ['drugs','inf','resus','ref','review'].forEach(function(x){ $('p-' + x).classList.toggle('hidden', x !== t); });
+  ['drugs','inf','resus','ref'].forEach(function(x){ $('p-' + x).classList.toggle('hidden', x !== t); });
   updateStrip();
   renderAll();
 }
@@ -872,7 +765,6 @@ function renderAll(){
   else if(tab === 'inf') renderInf();
   else if(tab === 'resus') renderResus();
   else if(tab === 'ref') renderRef();
-  else if(tab === 'review') renderReview();
 }
 var THEMES = ['auto','light','dark'], theme = store('picuTheme') || 'auto';
 function applyTheme(){
@@ -884,7 +776,6 @@ $('bTheme').addEventListener('click', function(){ theme = THEMES[(THEMES.indexOf
 if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addListener(applyTheme);
 applyTheme();
 
-$('bReview').addEventListener('click', function(){ setReview(!reviewOn); });
 document.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); }); });
 document.querySelector('.tabl').addEventListener('keydown', function(e){
   var tabs = [].slice.call(document.querySelectorAll('.tab')), i = tabs.indexOf(document.activeElement);
@@ -928,7 +819,7 @@ $('gate').addEventListener('keydown', function(e){
 $('gateOk').addEventListener('click', function(){ store('picuAck', VERSION); $('gate').classList.add('hidden'); gateInert(false); $('wt').focus(); });
 
 $('quick').innerHTML = ['adrenaline','noradrenaline','midazolam','fentanyl','ketamine','morphine','rocuronium','levetiracetam','salbutamol','ceftriaxone','vancomycin','furosemide'].map(function(id){ return '<button class="chip" data-go="' + id + '">' + esc(BYID[id].n) + '</button>'; }).join('');
-renderCats(); setReview(reviewOn); showTab('drugs'); readPt(); watchStrip(); document.body.classList.add("ready");
+renderCats(); showTab('drugs'); readPt(); watchStrip(); document.body.classList.add("ready");
 var h0 = decodeURIComponent(location.hash.slice(1)); if(BYID[h0]) pick(h0, false);
 })();
 </script>

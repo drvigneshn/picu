@@ -1,7 +1,7 @@
 # PICU Companion (a PediaOS product) — project context
 
 Paediatric intensive care drug-dose web app (weight-based doses, infusions, resus sheet,
-reference tables, consultant review mode). Plain HTML/CSS/JS, no build step. Part of PediaOS
+reference tables). Plain HTML/CSS/JS, no build step. Part of PediaOS
 (sibling of Code Blue Companion, repo `drvigneshn/cbc`).
 
 ## Files
@@ -18,10 +18,9 @@ device per element, copy rules).
 ## Data rules (important)
 - The dataset is written independently from standard paediatric references. **Never copy text
   or tables from Frank Shann's "Drug Doses" or any other copyrighted handbook** into this repo.
-- Every dose is unverified until a PICU consultant signs it off. Review mode exports a JSON of
-  ✓/✎ marks per line (key = `drugId#d<index>` for doses, `drugId#i<index>` for infusions).
-  Apply requested changes, then set `rev:'Dr X, YYYY-MM-DD'` on the drug to show it as reviewed.
-  Changing a line's position changes its key: append new lines rather than reorder reviewed ones.
+- Every dose is unverified until a PICU consultant signs it off (outside the app; the in-app
+  Review tab was removed in v0.3.2 at the owner's request). Apply requested changes, then set
+  `rev:'Dr X, YYYY-MM-DD'` on the drug to show it as reviewed.
 - Doses are for children > 1 month unless the line says otherwise. Always give `mx` (max single
   dose) where an adult maximum exists, and `c`/`cl` only when the strength is unambiguous.
 - After editing data, run a sanity check: load `drugs.js` in node with `global.window={}` and

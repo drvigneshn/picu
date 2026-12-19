@@ -8,11 +8,11 @@ below says so and cites the screen that triggered the change.
 
 A clinical instrument, not a website. The user is a PICU or ED doctor or nurse, usually on a phone
 at the bedside, wanting the dose and the volume to draw up for *this* child, quickly and with
-certainty. The second user is a consultant reviewing the dataset.
+certainty.
 
 - The weight is the one input that matters. It is always the largest, first field.
 - The dose **and** the volume to draw up are the focal point of every screen.
-- Everything else (strength, basis, notes, reviewer tools) is quieter, in that order.
+- Everything else (strength, basis, notes) is quieter, in that order.
 - No gradients, glass, decorative emoji or motion. Colour carries meaning only.
 
 ## Colour
@@ -23,8 +23,7 @@ certainty. The second user is a consultant reviewing the dataset.
 | `--txt` | ink | the volume beside a dose (equal weight to the dose) |
 | `--blue` | the patient / interactive | weight field, "For 18 kg", links, active tab, primary button |
 | `--amber` + `--amber-bg` | caution | "capped at max", "Unreviewed", weight warnings |
-| `--green` + `--green-bg` | verified | "Reviewed", review ✓ |
-| `--violet` | reviewer mode | the review-mode pill only |
+| `--green` + `--green-bg` | verified | "Reviewed" |
 
 Never put `#fff` text on a semantic fill; use the `--on-*` tokens. Red is never decoration: it
 marks a dose-like number and nothing else (destructive "Clear patient" is an outlined red control,
@@ -90,7 +89,7 @@ Built for ward rounds on a phone in one hand or a tablet on the trolley.
   On a phone, the two actions take their own full row.
 - Category chips wrap from 1100px and scroll in one row below it.
   *Triggers: on a 390px phone they took seven rows; on an 820px tablet three rows pushed the list down.*
-- Tabs are underline tabs, and all five fit a 390px phone.
+- Tabs are underline tabs: Drugs, Infusions, Resus, Reference. (Review tab removed in v0.3.2.)
 - Grid children get `min-width:0` so no-wrap rows cannot widen the page; horizontal scrollers
   (chips, rate tables) use negative margins equal to the pane padding, never wider.
 - Nothing below the patient bar paints until the list and detail exist (`body.ready`), so the first
